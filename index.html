@@ -166,7 +166,7 @@ details summary{cursor:pointer;font:700 20px Rubik,sans-serif;min-height:44px;di
   <div class="tip" id="tip"></div>
   <h2>מה אכלת?</h2>
   <label class="photo" id="phbox" hidden><input type="file" id="ph" accept="image/*" capture="environment"><span id="phl">צלם את הצלחת, והיא תזוהה אוטומטית</span></label>
-  <div class="ai" id="aibox" hidden>
+  <div class="ai" id="aibox">
    <input id="aiq" placeholder="או כתוב במילים: 2 ביצים בחמאה עם חצי אבוקדו וסלט">
    <button id="aibtn" type="button">זהה</button>
   </div>
@@ -178,6 +178,7 @@ details summary{cursor:pointer;font:700 20px Rubik,sans-serif;min-height:44px;di
    </label>
    <label class="f">כמות<input id="amt" type="number" inputmode="decimal" min="0" step="any" value="1"></label>
    <label class="f">יחידה<select id="unit"></select></label>
+   <label class="f">שעה<input id="tm" type="time"></label>
    <label class="f">ארוחה<select id="meal"><option>בוקר</option><option>צהריים</option><option>ערב</option><option>נשנוש</option></select></label>
    <button type="submit">הוסף</button>
   </form>
@@ -320,7 +321,7 @@ details summary{cursor:pointer;font:700 20px Rubik,sans-serif;min-height:44px;di
 {
 // food db: name, kashrut (ח/ב/פ), fat, protein, net carbs per 100g, unit name, unit grams
 const F=[
-['ביצה','פ',10,12.6,0.7,'ביצה',55],['חביתה/ביצה מטוגנת (בשמן)','פ',15,13.6,0.8,'ביצה',60],
+['ביצה','פ',10,12.6,0.7,'ביצה',55],['גרעיני רימון','פ',1.2,1.7,14.7,'כף',15],['ירקות (סלט או מאודים)','פ',0.3,1.5,3.5,'מנה',150],['חביתה/ביצה מטוגנת (בשמן)','פ',15,13.6,0.8,'ביצה',60],
 ['גבינה צהובה 28%','ח',28,25,0.5,'פרוסה',20],['גבינה צהובה 22%','ח',22,27,0.5,'פרוסה',20],['גבינה בולגרית 24%','ח',24,15,1.5,'כף',30],['פטה כבשים 24%','ח',24,15,1,'קוביה',30],['גבינה לבנה 9%','ח',9,8,3.5,'כף',25],['גבינה לבנה 5%','ח',5,9,4,'כף',25],['קוטג\' 5%','ח',5,11,1.5,'כף',25],['לבנה 9%','ח',9,6,4,'כף',25],['גבינת שמנת','ח',30,6,4,'כף',20],['מוצרלה','ח',20,22,2,'פרוסה',25],['פרמזן','ח',29,35,3,'כף מגוררת',6],['גבינת עיזים רכה','ח',21,18,1,'פרוסה',30],['מסקרפונה','ח',40,4.5,3,'כף',20],['שמנת מתוקה 38%','ח',38,2,3,'כף',15],['שמנת חמוצה 27%','ח',27,2.5,3.5,'כף',20],['שמנת לבישול 15%','ח',15,2.5,4,'כף',15],['חמאה','ח',82,0.7,0.6,'כפית',5],['שמנת מתוקה 42%','ח',42,2,3,'כף',15],['שמן MCT','פ',100,0,0,'כף',14],['יוגורט יווני 10%','ח',10,5,4,'גביע',150],['חלב 3%','ח',3,3.3,4.8,'כוס',240],
 ['חזה עוף צלוי','ב',3.6,31,0,'מנה',150],['פרגית צלויה','ב',10.9,26,0,'מנה',150],['שוק עוף עם עור','ב',13,27,0,'שוק',110],['כנפיים צלויות','ב',19,27,0,'כנף',35],['כבד עוף מטוגן','ב',8,24,1,'מנה',100],['בקר טחון 20% מבושל','ב',15,26,0,'מנה',120],['המבורגר בקר (בלי לחמנייה)','ב',20,25,0,'קציצה',150],['אנטריקוט צלוי','ב',22,24,0,'סטייק',250],['אסאדו/צלעות','ב',30,20,0,'מנה',200],['צלע כבש','ב',25,25,0,'צלע',80],['שווארמה הודו (בלי פיתה)','ב',12,25,1,'מנה',200],['נקניקיות (מעובד)','ב',25,12,2,'נקניקייה',50],['פסטרמה הודו','ב',2,18,3,'פרוסה',10],['מרק עוף (נוזל)','ב',1.5,1.5,0.5,'קערה',300],['שומן עוף (שמאלץ)','ב',99.8,0,0,'כף',13],
 ['סלמון צלוי','פ',12,22,0,'נתח',150],['טונה בשמן (מסוננת)','פ',8,26,0,'קופסה',110],['טונה במים','פ',1,26,0,'קופסה',110],['סרדינים בשמן','פ',11,25,0,'קופסה',90],['מקרל','פ',18,20,0,'נתח',120],['דניס/לברק צלוי','פ',5,24,0,'דג',200],['אמנון','פ',2.7,26,0,'פילה',150],
@@ -416,11 +417,11 @@ function render(){
   `<div class="verdict">${esc(verdict(t,sc))}</div>`;
  $('meals').innerHTML=MEALS.map(m=>{const its=d.items.map((x,i)=>[x,i]).filter(([x])=>x.meal===m),mt=tot(its.map(a=>a[0]));
   const ks=new Set(its.map(([x])=>x.k));
-  return`<div class="meal"><h3>${m}<small>${its.length?r1(mt.c)+' פחמ\' · '+Math.round(mt.k)+' קק"ל':''}</small></h3>${its.length?its.map(([x,i])=>`<div class="it"><div>${esc(x.n)} <span class="tag k-${esc(x.k)}">${KN[x.k]||''}</span><div class="m">${esc(x.q)} · ש ${r1(x.f)} · ח ${r1(x.p)} · פ ${r1(x.c)}</div></div><input type="number" inputmode="decimal" min="0" step="any" value="${Math.round(x.g)||''}" data-ed="${i}" aria-label="גרם ${esc(x.n)}" title="גרם"><button type="button" data-del="${i}" aria-label="מחק ${esc(x.n)}">מחק</button></div>`).join(''):'<div class="empty">עוד לא נרשם</div>'}${its.length?`<button type="button" class="cp" data-clr="${m}" style="color:var(--bad)">מחק את כל ה${m} (${its.length} פריטים)</button>`:''}${!its.length&&yd(m).length?`<button type="button" class="cp" data-cp="${m}">העתק ${m} מאתמול (${yd(m).length} פריטים)</button>`:''}${ks.has('ח')&&ks.has('ב')?'<div class="warn">שים לב: בארוחה הזו יש גם בשרי וגם חלבי.</div>':''}</div>`}).join('');
+  return`<div class="meal"><h3>${m}<small>${its.length?r1(mt.c)+' פחמ\' · '+Math.round(mt.k)+' קק"ל':''}</small></h3>${its.length?its.map(([x,i])=>`<div class="it"><div>${esc(x.n)} <span class="tag k-${esc(x.k)}">${KN[x.k]||''}</span><div class="m">${x.tm?esc(x.tm)+' · ':''}${esc(x.q)} · ש ${r1(x.f)} · ח ${r1(x.p)} · פ ${r1(x.c)}</div></div><input type="number" inputmode="decimal" min="0" step="any" value="${Math.round(x.g)||''}" data-ed="${i}" aria-label="גרם ${esc(x.n)}" title="גרם"><button type="button" data-del="${i}" aria-label="מחק ${esc(x.n)}">מחק</button></div>`).join(''):'<div class="empty">עוד לא נרשם</div>'}${its.length?`<button type="button" class="cp" data-clr="${m}" style="color:var(--bad)">מחק את כל ה${m} (${its.length} פריטים)</button>`:''}${!its.length&&yd(m).length?`<button type="button" class="cp" data-cp="${m}">העתק ${m} מאתמול (${yd(m).length} פריטים)</button>`:''}${ks.has('ח')&&ks.has('ב')?'<div class="warn">שים לב: בארוחה הזו יש גם בשרי וגם חלבי.</div>':''}</div>`}).join('');
  $('els').innerHTML=ELS.map(([k,a,b])=>`<label><input type="checkbox" data-el="${k}" ${d.el[k]?'checked':''}><span>${a}<small>${b}</small></span></label>`).join('');
  renderW();renderH();renderChips();renderRoutine();renderAct();renderTip();renderWk();
  $('m_s').textContent=sc?sc.s:'–';$('m_c').textContent=r1(Math.max(0,T.c-t.c))+' גר\' פחמ\' נשארו';$('m_k').textContent=Math.max(0,Math.round(T.k-t.k))+' קק"ל';
- const now=new Date().getHours();if(!$('meal').dataset.touched)$('meal').value=now<11?'בוקר':now<16?'צהריים':now<21?'ערב':'נשנוש';
+ if(!$('tm').dataset.touched){const n=new Date();$('tm').value=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')}if(!$('meal').dataset.touched)$('meal').value=mealOf($('tm').value);
 }
 function trend(){let t=null;return W.map(x=>{t=t==null?x.kg:t+0.1*(x.kg-t);return{d:x.d,kg:x.kg,t}})}
 function rate(T){if(T.length<2)return null;const L=T[T.length-1],ref=T.filter(x=>(parse(L.d)-parse(x.d))/864e5<=14)[0];const dd=(parse(L.d)-parse(ref.d))/864e5;return dd>=6?(L.t-ref.t)/dd*7:null}
@@ -462,10 +463,28 @@ $('sl').addEventListener('mousedown',e=>{const li=e.target.closest('li[data-i]')
 $('q').addEventListener('blur',()=>setTimeout(()=>$('sl').hidden=true,150));
 ['amt','unit'].forEach(i=>$(i).addEventListener('input',prev));
 $('meal').addEventListener('change',()=>$('meal').dataset.touched=1);
+
+function mealOf(t){const h=parseInt((t||'').split(':')[0]);if(isNaN(h))return'ערב';return h<11?'בוקר':h<16?'צהריים':h<21?'ערב':'נשנוש'}
+function TM(){return $('tm').value||''}
+const NUMW={'חצי':.5,'אחד':1,'אחת':1,'שני':2,'שתי':2,'שניים':2,'שתיים':2,'שלוש':3,'שלושה':3,'ארבע':4,'ארבעה':4,'רבע':.25};
+function takeTime(q){const m=q.match(/(?:^|\s|ב)(\d{1,2})[:.](\d{2})(?=\s|$|,)/);if(!m)return{q,tm:''};const tm=m[1].padStart(2,'0')+':'+m[2];return{q:q.replace(m[0],' ').trim(),tm}}
+function localParse(q){const all=[...C,...F].map(x=>[x.n,x.k,x.f,x.p,x.c,x.u||'מנה',x.ug||100]);const out=[],miss=[];
+ q.split(/[,،;\n]+|\s+ו(?=[א-ת]{3})|\s+עם\s+/).map(x=>x.trim()).filter(Boolean).forEach(part=>{const ws=part.split(/\s+/);let best=null,bs=0,bi=-1;
+  all.forEach(f=>{const nm=f[0],base=nm.split(/[ (\/]/)[0];if(part.includes(nm)&&nm.length*2>bs){best=f;bs=nm.length*2;bi=ws.findIndex(w=>w.startsWith(base.slice(0,3)));return}
+   ws.forEach((w,i)=>{[w,w.replace(/^[והב](?=[א-ת]{3})/,'')].forEach(ww=>{if(base.length>=3&&(ww===base||(ww.startsWith(base.slice(0,3))&&Math.abs(ww.length-base.length)<=2))&&base.length>bs){best=f;bs=base.length;bi=i}})})});
+  if(!best){miss.push(part);return}
+  let n=1;const pv=ws[bi-1];if(pv!=null){if(/^\d+(\.\d+)?$/.test(pv))n=+pv;else if(NUMW[pv])n=NUMW[pv]}else if(/^\d+(\.\d+)?$/.test(ws[0])&&bi!==0)n=+ws[0];
+  const g=n*best[6],m=g/100;out.push({n:best[0],k:best[1],q:(n!==1?n+' ':'')+best[5]+' (~'+Math.round(g)+' גר\')',g,f:best[2]*m,p:best[3]*m,c:best[4]*m})});
+ return{out,miss}}
+function localAdd(raw){const {q,tm}=takeTime(raw);if(tm){$('tm').value=tm;$('tm').dataset.touched=1;$('meal').value=mealOf(tm)}const {out,miss}=localParse(q);const d=day(cur),meal=$('meal').value,T=TM();
+ out.forEach(x=>d.items.push({...x,meal,tm:T,t:Date.now()}));if(out.length){saveDay(cur);render();toast('נוספו '+out.length+' פריטים',()=>{d.items.splice(-out.length);saveDay(cur);render()})}
+ $('ainote').hidden=false;$('ainote').textContent=(out.length?'זוהה: '+out.map(x=>x.n).join(', ')+'. ':'')+(miss.length?'לא זוהה: '+miss.join(', ')+'. אפשר להוסיף מהרשימה או בצילום.':'אפשר לתקן כמות ביומן.');if(out.length)$('aiq').value=''}
+$('aibtn').onclick=()=>localAdd($('aiq').value);
+$('tm').addEventListener('change',()=>{$('tm').dataset.touched=1;if(!$('meal').dataset.touched)$('meal').value=mealOf($('tm').value)});
 function addItem(it){day(cur).items.push(it);saveDay(cur);render()}
 $('addf').addEventListener('submit',e=>{e.preventDefault();if(!sel){$('prev2').textContent='בחר מזון מהרשימה.';return}const g=grams();if(!g)return;const m=g/100;
  const q=$('unit').value==='u'?($('amt').value+' '+sel.u):Math.round(g)+' גר\'';
- addItem({n:sel.n,k:sel.k,q,g,f:sel.f*m,p:sel.p*m,c:sel.c*m,meal:$('meal').value,t:Date.now()});
+ addItem({n:sel.n,k:sel.k,q,g,f:sel.f*m,p:sel.p*m,c:sel.c*m,meal:$('meal').value,tm:TM(),t:Date.now()});
  $('q').value='';sel=null;units(null);$('q').focus()});
 let undo=null,tt;
 function toast(txt,fn){undo=fn;$('t_txt').textContent=txt;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,6000)}
@@ -474,7 +493,7 @@ const yd=m=>{const d=parse(cur);d.setDate(d.getDate()-1);return((days[ds(d)]||{i
 $('meals').addEventListener('click',e=>{const cl=e.target.closest('[data-clr]');if(cl){const m=cl.dataset.clr,d=day(cur),old=d.items.slice();d.items=d.items.filter(x=>(x.meal||'')!==m);saveDay(cur);render();toast('נמחקה ארוחת '+m,()=>{d.items=old;saveDay(cur);render()});return}const c=e.target.closest('[data-cp]');if(c){const m=c.dataset.cp,src=yd(m);src.forEach(x=>day(cur).items.push({...x,t:Date.now()}));saveDay(cur);render();toast('הועתקו '+src.length+' פריטים',()=>{const d=day(cur);d.items=d.items.filter(x=>!(x.meal===m&&src.some(y=>y.n===x.n&&y.g===x.g)));saveDay(cur);render()});return}
  const b=e.target.closest('[data-del]');if(!b)return;const d=day(cur),i=+b.dataset.del,[x]=d.items.splice(i,1);saveDay(cur);render();toast('נמחק: '+x.n,()=>{d.items.splice(i,0,x);saveDay(cur);render()})});
 $('meals').addEventListener('change',e=>{const el=e.target.closest('[data-ed]');if(!el)return;const x=day(cur).items[+el.dataset.ed],g=parseFloat(el.value);if(!x||!(g>0)||!x.g)return;const k=g/x.g;x.f*=k;x.p*=k;x.c*=k;x.g=g;x.q=Math.round(g)+' גר\'';saveDay(cur);render()});
-$('qa').addEventListener('submit',e=>{e.preventDefault();const v=i=>parseFloat($(i).value)||0;const f=v('qa_f'),p=v('qa_p'),c=v('qa_c');if(!f&&!p&&!c)return;addItem({n:$('qa_n').value.trim()||'הוספה מהירה',k:'פ',q:'ערכים ידניים',g:0,f,p,c,meal:$('meal').value,t:Date.now()});e.target.reset()});
+$('qa').addEventListener('submit',e=>{e.preventDefault();const v=i=>parseFloat($(i).value)||0;const f=v('qa_f'),p=v('qa_p'),c=v('qa_c');if(!f&&!p&&!c)return;addItem({n:$('qa_n').value.trim()||'הוספה מהירה',k:'פ',q:'ערכים ידניים',g:0,f,p,c,meal:$('meal').value,tm:TM(),t:Date.now()});e.target.reset()});
 // merge a backup from the standalone app: items are matched by their timestamp, so pasting twice adds nothing
 function mergeIn(o){let n=0;const ch=new Set();
  for(const k in (o.days||{})){const src=o.days[k],d=day(k);(src.items||[]).forEach(x=>{if(!d.items.some(y=>y.t===x.t&&y.n===x.n)){d.items.push({...x});n++;ch.add(k)}});for(const e in (src.el||{}))if(src.el[e]&&!d.el[e]){d.el[e]=true;ch.add(k)}}
@@ -498,7 +517,7 @@ function renderRoutine(){const d=day(cur);$('routine').innerHTML=RT.map(r=>{cons
 $('routine').addEventListener('click',e=>{const b=e.target.closest('[data-rt]');if(!b)return;const r=RT.find(x=>x.id===b.dataset.rt),d=day(cur),meal=$('meal').value;
  if(r.el){d.el[r.el]=!d.el[r.el];saveDay(cur);render();return}
  const its=r.it?r.it.map(x=>({...x})):(()=>{const f=all().find(y=>y.n===r.f),m=r.g/100;return[{n:f.n,k:f.k,q:Math.round(r.g)+' גר\'',g:r.g,f:f.f*m,p:f.p*m,c:f.c*m}]})();
- its.forEach(x=>d.items.push({...x,meal,rt:r.id,t:Date.now()}));saveDay(cur);render();toast('נוסף: '+r.n+' ל'+meal,()=>{d.items.splice(-its.length);saveDay(cur);render()})});
+ its.forEach(x=>d.items.push({...x,meal,tm:TM(),rt:r.id,t:Date.now()}));saveDay(cur);render();toast('נוסף: '+r.n+' ל'+meal,()=>{d.items.splice(-its.length);saveDay(cur);render()})});
 // recent foods: one tap re-logs the last portion
 function renderChips(){const seen=new Map();Object.keys(days).sort().reverse().forEach(k=>days[k].items.slice().reverse().forEach(x=>{if(!seen.has(x.n))seen.set(x.n,x)}));
  const list=[...seen.values()].slice(0,12);$('chips').innerHTML=list.length?'<span>שוב:</span>'+list.map((f,i)=>`<button type="button" data-ch="${i}">${esc(f.n)} · ${esc(String(f.q).replace(/^הערכה, /,''))}</button>`).join(''):'';$('chips')._l=list}
@@ -538,7 +557,7 @@ ready=true;
 $('bk').onclick=async()=>{const t=JSON.stringify({days,S,W,C});$('bkt').value=t;try{await navigator.clipboard.writeText(t);$('bkn').textContent='הגיבוי הועתק.'}catch(e){$('bkn').textContent='סמן את הטקסט והעתק ידנית.'}};
 $('rsbtn').onclick=()=>{try{const o=JSON.parse($('bkt').value);if(!o.days)throw 0;days=o.days;S={...DEF,...o.S};W=o.W||[];C=o.C||[];lsSave();fillSet();render();$('bkn').textContent='שוחזר.'}catch(e){$('bkn').textContent='הטקסט אינו גיבוי תקין.'}};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-const APP_VER='1.9';$('ver').textContent='גרסה '+APP_VER;
+const APP_VER='2.0';$('ver').textContent='גרסה '+APP_VER;
 $('upd').onclick=async()=>{const b=$('upd');b.disabled=true;b.textContent='בודק…';
  try{const v=(await (await fetch('version.json?'+Date.now(),{cache:'no-store'})).json()).v;
   if(v===APP_VER){b.textContent='זו הגרסה האחרונה';setTimeout(()=>{b.disabled=false;b.textContent='בדוק עדכון'},2500);return}
@@ -577,7 +596,7 @@ async function llm(prompt,img,json){
  if(res.stop_reason==='refusal')throw{code:'refusal'};const t=res.content.find(x=>x.type==='text');return json?JSON.parse(t?t.text:'{}'):(t?t.text:'')}
 async function ask(prompt,img){return llm(prompt,img,true)}
 const sm={json:(p,o)=>ask(p,o&&o.images&&o.images[0])};
-function aiOn(){const on=!!getKey();$('sumb').hidden=!on;$('aibox').hidden=!on;$('phbox').hidden=false;$('phl').textContent=on?'צלם את הצלחת, ו־'+(isGem()?'Gemini':'Claude')+' יזהה מה יש בה':'צילום ארוחה: לחץ כדי להפעיל';$('ph').disabled=!on;$('kn').textContent=on?'מפתח '+(isGem()?'Gemini':'Claude')+' שמור. הזיהוי פעיל.':'אין מפתח. הזיהוי כבוי.'}
+function aiOn(){const on=!!getKey();$('sumb').hidden=!on;$('aibox').hidden=false;$('phbox').hidden=false;$('phl').textContent=on?'צלם את הצלחת, ו־'+(isGem()?'Gemini':'Claude')+' יזהה מה יש בה':'צילום ארוחה: לחץ כדי להפעיל';$('ph').disabled=!on;$('kn').textContent=on?'מפתח '+(isGem()?'Gemini':'Claude')+' שמור. הזיהוי פעיל.':'אין מפתח. הזיהוי כבוי.'}
 $('kf').addEventListener('submit',e=>{e.preventDefault();const k=$('apikey').value.replace(/[\s"'`]/g,'');if(k.length<20){$('kn').textContent='המפתח קצר מדי. העתק אותו שוב במלואו מ־AI Studio.';return}try{localStorage.setItem(KK,k)}catch(x){}client=null;$('apikey').value='';aiOn()});
 $('kdel').onclick=()=>{try{localStorage.removeItem(KK)}catch(x){}client=null;aiOn()};
 $('phbox').addEventListener('click',e=>{if(getKey())return;e.preventDefault();const k=$('apikey');k.closest('section,details')?.setAttribute('open','');k.scrollIntoView({behavior:'smooth',block:'center'});$('kn').textContent='כדי לצלם ארוחות, הדבק כאן את מפתח Gemini ולחץ שמור.';setTimeout(()=>k.focus(),400)});$('ph').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{IMG=await shrink(f)}catch(x){IMG=f}e.target.value='';$('aibtn').click()});
@@ -589,11 +608,11 @@ $('sumb').onclick=async()=>{const b=$('sumb'),o=$('sumt'),d=day(cur),t=tot(d.ite
  catch(e){o.textContent=e&&e.status===401?'המפתח לא תקין.':'הסיכום לא זמין כרגע.';o.hidden=false}
  b.disabled=false;b.textContent='סיכום היום והמלצות'};
 {
- $('aibtn').onclick=async()=>{const q=$('aiq').value.trim();if(!q&&!IMG)return;const b=$('aibtn');b.disabled=true;b.textContent='מחשב…';$('ainote').hidden=true;
+ $('aibtn').onclick=async()=>{if(!getKey()&&!IMG){localAdd($('aiq').value);return}const _tt=takeTime($('aiq').value.trim());if(_tt.tm){$('tm').value=_tt.tm;$('tm').dataset.touched=1;$('meal').value=mealOf(_tt.tm)}const q=_tt.q;if(!q&&!IMG)return;const b=$('aibtn');b.disabled=true;b.textContent='מחשב…';$('ainote').hidden=true;
   try{const r=await sm.json(`You are a nutrition estimator for an Israeli kosher keto food log. The user wrote (Hebrew) what they ate: """${q.replace(/"""/g,'')}"""${IMG?' A photo of the plate is attached: identify each food and estimate portion size from the photo (use the text as extra hints).':''}
 Split into separate foods. For each, estimate realistic Israeli portion grams if not given, and the macros FOR THAT PORTION: fat g, protein g, net carbs g (carbs minus fiber). Kashrut: "ח" dairy, "ב" meat, "פ" parve.
 Return only JSON: {"items":[{"n":"Hebrew name with amount","k":"ח|ב|פ","g":number,"f":number,"p":number,"c":number}]}`,IMG?{modelTier:'default',images:[IMG]}:{modelTier:'default'});IMG=null;
-   const its=(r&&r.items)||[];const m=$('meal').value;its.forEach(x=>{const n=+x.f||0,p=+x.p||0,c=+x.c||0;day(cur).items.push({n:String(x.n||'מזון').slice(0,80),k:['ח','ב','פ'].includes(x.k)?x.k:'פ',q:'הערכה, '+Math.round(+x.g||0)+' גר\'',g:+x.g||0,f:n,p,c,meal:m,t:Date.now()})});
+   const its=(r&&r.items)||[];const m=$('meal').value;its.forEach(x=>{const n=+x.f||0,p=+x.p||0,c=+x.c||0;day(cur).items.push({n:String(x.n||'מזון').slice(0,80),k:['ח','ב','פ'].includes(x.k)?x.k:'פ',q:'הערכה, '+Math.round(+x.g||0)+' גר\'',g:+x.g||0,f:n,p,c,meal:m,tm:TM(),t:Date.now()})});
    if(its.length){saveDay(cur);render();$('aiq').value='';$('ainote').textContent='נוספו '+its.length+' פריטים לפי הערכה. לא נכון? לחץ "בטל" בהודעה למטה, או מחק פריט ביומן של היום.';{const d=day(cur),n=its.length;toast('זוהו ונוספו '+n+' פריטים',()=>{d.items.splice(-n);saveDay(cur);render()})}}else $('ainote').textContent='לא הצלחתי לפרק את התיאור. נסה לפרט יותר.';
   }catch(e){$('ainote').textContent=e&&e.status===401?'המפתח לא תקין. בדוק אותו בהגדרות.':e&&e.status===429?'יותר מדי בקשות, נסה בעוד דקה.':'ההערכה לא זמינה כרגע. בדוק חיבור לאינטרנט, או הזן מהרשימה.'}
   $('ainote').hidden=false;b.disabled=false;b.textContent='זהה'}}
