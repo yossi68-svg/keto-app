@@ -64,12 +64,15 @@ label.f{display:grid;gap:4px;font-size:14px;color:var(--mut)}
 .photo{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 10px;min-height:60px;background:var(--ink);color:var(--bg);border-radius:14px;cursor:pointer;font-weight:700;font-size:18px}.photo input{position:absolute;opacity:0;width:1px;height:1px}.photo::before{content:"";width:26px;height:20px;border:3px solid currentColor;border-radius:6px;box-sizing:border-box;background:radial-gradient(circle,currentColor 0 4px,transparent 5px)}
 .photo input{position:absolute;opacity:0;width:1px;height:1px}
 .photo:focus-within{outline:3px solid var(--carb)}
+.imgp{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:14px}.imgp img{width:56px;height:56px;object-fit:cover;border-radius:10px}.imgp span{flex:1}
+#aiq{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;font-size:17px;background:var(--bg);color:var(--ink);resize:vertical}
+#aibox{margin:0 0 14px}
 .ai{margin:0 0 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
 .meals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
 .meal{background:var(--card);border-radius:14px;padding:14px}
 .meal h3{font-size:18px;display:flex;justify-content:space-between;gap:8px;margin-bottom:8px}
 .meal h3 small{font:400 14px Heebo,sans-serif;color:var(--mut)}
-.it{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:15px}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:15px}
 .it .m{font-size:13px;color:var(--mut)}
 .it button{min-height:36px;padding:0 10px;background:transparent;color:var(--mut);border:1px solid var(--line)}
 .warn{color:var(--bad);font-size:14px;margin-top:6px}
@@ -166,25 +169,25 @@ details summary{cursor:pointer;font:700 20px Rubik,sans-serif;min-height:44px;di
   <div class="tip" id="tip"></div>
   <h2>מה אכלת?</h2>
   <label class="photo" id="phbox" hidden><input type="file" id="ph" accept="image/*" capture="environment"><span id="phl">צלם את הצלחת, והיא תזוהה אוטומטית</span></label>
-  <div class="ai" id="aibox">
-   <input id="aiq" placeholder="או כתוב במילים: 2 ביצים בחמאה עם חצי אבוקדו וסלט">
-   <button id="aibtn" type="button">זהה</button>
+  <div id="aibox">
+   <textarea id="aiq" rows="3" placeholder="כתוב מה אכלת, למשל: 17:30 שקשוקה עם 2 ביצים וקצת בולגרית, סלמון וסלט ירוק. לתיקון: תתקן: הגבינה 50 גרם"></textarea>
+   <div id="imgp" class="imgp" hidden><img id="imgpi" alt="התמונה שצירפת"><span>תמונה מצורפת. אפשר להוסיף הסבר בתיבה.</span><button type="button" class="ghost" id="imgx">הסר</button></div>
+   <div class="row" style="margin-top:8px;align-items:end"><label class="f" style="flex:0 0 130px">שעה<input id="tm" type="time"></label><button id="aibtn" type="button" style="flex:1;min-height:52px;font-size:18px">הוסף ליומן</button></div>
   </div>
   <div class="routine" id="routine"></div>
-  <form class="add" id="addf" autocomplete="off">
+  <form class="add" id="addf" autocomplete="off" hidden>
    <label class="f q sugg">מזון
     <input id="q" placeholder="למשל: ביצה, אבוקדו, גבינה צהובה" role="combobox" aria-expanded="false" aria-controls="sl">
     <ul id="sl" role="listbox" hidden></ul>
    </label>
    <label class="f">כמות<input id="amt" type="number" inputmode="decimal" min="0" step="any" value="1"></label>
    <label class="f">יחידה<select id="unit"></select></label>
-   <label class="f">שעה<input id="tm" type="time"></label>
    <label class="f">ארוחה<select id="meal"><option>בוקר</option><option>צהריים</option><option>ערב</option><option>נשנוש</option></select></label>
    <button type="submit">הוסף</button>
   </form>
   <div class="prev" id="prev2"></div>
   <div class="chips" id="chips"></div>
-  <details style="margin-top:10px"><summary style="font-size:16px;min-height:40px">עוד דרכים להוסיף</summary>
+  <details hidden style="margin-top:10px"><summary style="font-size:16px;min-height:40px">עוד דרכים להוסיף</summary>
 <div class="row" style="margin-top:10px"><label class="photo" style="flex:1;margin:0"><input type="file" id="bc" accept="image/*" capture="environment"><span>סרוק ברקוד</span></label><input id="bcn" inputmode="numeric" placeholder="או הקלד מספר ברקוד" style="flex:1"><button type="button" id="bcgo" class="ghost">חפש</button></div>
   <p class="note" id="bcnote"></p>
   <div class="chips" id="chips"></div>
@@ -417,7 +420,7 @@ function render(){
   `<div class="verdict">${esc(verdict(t,sc))}</div>`;
  $('meals').innerHTML=MEALS.map(m=>{const its=d.items.map((x,i)=>[x,i]).filter(([x])=>x.meal===m),mt=tot(its.map(a=>a[0]));
   const ks=new Set(its.map(([x])=>x.k));
-  return`<div class="meal"><h3>${m}<small>${its.length?r1(mt.c)+' פחמ\' · '+Math.round(mt.k)+' קק"ל':''}</small></h3>${its.length?its.map(([x,i])=>`<div class="it"><div>${esc(x.n)} <span class="tag k-${esc(x.k)}">${KN[x.k]||''}</span><div class="m">${x.tm?esc(x.tm)+' · ':''}${esc(x.q)} · ש ${r1(x.f)} · ח ${r1(x.p)} · פ ${r1(x.c)}</div></div><input type="number" inputmode="decimal" min="0" step="any" value="${Math.round(x.g)||''}" data-ed="${i}" aria-label="גרם ${esc(x.n)}" title="גרם"><button type="button" data-del="${i}" aria-label="מחק ${esc(x.n)}">מחק</button></div>`).join(''):'<div class="empty">עוד לא נרשם</div>'}${its.length?`<button type="button" class="cp" data-clr="${m}" style="color:var(--bad)">מחק את כל ה${m} (${its.length} פריטים)</button>`:''}${!its.length&&yd(m).length?`<button type="button" class="cp" data-cp="${m}">העתק ${m} מאתמול (${yd(m).length} פריטים)</button>`:''}${ks.has('ח')&&ks.has('ב')?'<div class="warn">שים לב: בארוחה הזו יש גם בשרי וגם חלבי.</div>':''}</div>`}).join('');
+  return`<div class="meal"><h3>${m}<small>${its.length?r1(mt.c)+' פחמ\' · '+Math.round(mt.k)+' קק"ל':''}</small></h3>${its.length?its.map(([x,i])=>`<div class="it"><div>${esc(x.n)} <span class="tag k-${esc(x.k)}">${KN[x.k]||''}</span><div class="m">${x.tm?esc(x.tm)+' · ':''}${esc(x.q)} · ש ${r1(x.f)} · ח ${r1(x.p)} · פ ${r1(x.c)}</div></div><button type="button" data-del="${i}" aria-label="מחק ${esc(x.n)}">מחק</button></div>`).join(''):'<div class="empty">עוד לא נרשם</div>'}${its.length?`<button type="button" class="cp" data-clr="${m}" style="color:var(--bad)">מחק את כל ה${m} (${its.length} פריטים)</button>`:''}${!its.length&&yd(m).length?`<button type="button" class="cp" data-cp="${m}">העתק ${m} מאתמול (${yd(m).length} פריטים)</button>`:''}${ks.has('ח')&&ks.has('ב')?'<div class="warn">שים לב: בארוחה הזו יש גם בשרי וגם חלבי.</div>':''}</div>`}).join('');
  $('els').innerHTML=ELS.map(([k,a,b])=>`<label><input type="checkbox" data-el="${k}" ${d.el[k]?'checked':''}><span>${a}<small>${b}</small></span></label>`).join('');
  renderW();renderH();renderChips();renderRoutine();renderAct();renderTip();renderWk();
  $('m_s').textContent=sc?sc.s:'–';$('m_c').textContent=r1(Math.max(0,T.c-t.c))+' גר\' פחמ\' נשארו';$('m_k').textContent=Math.max(0,Math.round(T.k-t.k))+' קק"ל';
@@ -557,7 +560,7 @@ ready=true;
 $('bk').onclick=async()=>{const t=JSON.stringify({days,S,W,C});$('bkt').value=t;try{await navigator.clipboard.writeText(t);$('bkn').textContent='הגיבוי הועתק.'}catch(e){$('bkn').textContent='סמן את הטקסט והעתק ידנית.'}};
 $('rsbtn').onclick=()=>{try{const o=JSON.parse($('bkt').value);if(!o.days)throw 0;days=o.days;S={...DEF,...o.S};W=o.W||[];C=o.C||[];lsSave();fillSet();render();$('bkn').textContent='שוחזר.'}catch(e){$('bkn').textContent='הטקסט אינו גיבוי תקין.'}};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-const APP_VER='2.1';$('ver').textContent='גרסה '+APP_VER;
+const APP_VER='2.2';$('ver').textContent='גרסה '+APP_VER;
 $('upd').onclick=async()=>{const b=$('upd');b.disabled=true;b.textContent='בודק…';
  try{const v=(await (await fetch('version.json?'+Date.now(),{cache:'no-store'})).json()).v;
   if(v===APP_VER){b.textContent='זו הגרסה האחרונה';setTimeout(()=>{b.disabled=false;b.textContent='בדוק עדכון'},2500);return}
@@ -578,6 +581,9 @@ $('bc').addEventListener('change',async e=>{const fl=e.target.files[0];e.target.
  if(!('BarcodeDetector' in window)){$('bcnote').textContent='הטלפון לא תומך בסריקה. הקלד את המספר שמתחת לברקוד.';return}
  try{const bm=await createImageBitmap(fl),cs=await new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e']}).detect(bm);if(cs.length){$('bcn').value=cs[0].rawValue;lookup(cs[0].rawValue)}else $('bcnote').textContent='לא זיהיתי ברקוד. צלם מקרוב ובאור טוב, או הקלד את המספר.'}catch(x){$('bcnote').textContent='הסריקה נכשלה. הקלד את המספר.'}});
 let IMG=null;
+function attachImg(b){IMG=b;$('imgp').hidden=false;$('imgpi').src=URL.createObjectURL(b);$('aiq').focus();$('ainote').hidden=true}
+function clearImg(){IMG=null;$('imgp').hidden=true;$('imgpi').removeAttribute('src')}
+$('imgx').onclick=clearImg;
 const shrink=f=>new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,1024/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):no(),'image/jpeg',.85)};im.onerror=no;im.src=u});
 const KK='keto-apikey',getKey=()=>{try{return localStorage.getItem(KK)||''}catch(e){return''}};
 let client=null;
@@ -591,7 +597,7 @@ async function llm(prompt,img,json){
   if(!r.ok)throw{status:r.status===400||r.status===403?401:r.status};const d=await r.json();const t=(d.candidates?.[0]?.content?.parts||[]).map(x=>x.text||'').join('');return json?JSON.parse(t.replace(/^```(json)?|```$/g,'').trim()):t}
  if(!client){const {default:Anthropic}=await import('https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.17.0/+esm');client=new Anthropic({apiKey:getKey(),dangerouslyAllowBrowser:true})}
  const content=[];if(img)content.push({type:'image',source:{type:'base64',media_type:img.type||'image/jpeg',data:await b64of(img)}});content.push({type:'text',text:prompt});
- const schema={type:'object',additionalProperties:false,required:['items'],properties:{items:{type:'array',items:{type:'object',additionalProperties:false,required:['n','k','g','f','p','c'],properties:{n:{type:'string'},k:{type:'string',enum:['ח','ב','פ']},g:{type:'number'},f:{type:'number'},p:{type:'number'},c:{type:'number'}}}}}};
+ const schema={type:'object',additionalProperties:false,required:['items'],properties:{items:{type:'array',items:{type:'object',additionalProperties:false,required:['n','k','g','f','p','c'],properties:{i:{type:'integer'},n:{type:'string'},k:{type:'string',enum:['ח','ב','פ']},g:{type:'number'},f:{type:'number'},p:{type:'number'},c:{type:'number'}}}}}};
  const res=await client.beta.messages.create({model:'claude-opus-5-5',max_tokens:8000,betas:['server-side-fallback-2026-07-01'],fallbacks:'default',output_config:json?{effort:'low',format:{type:'json_schema',schema}}:{effort:'low'},messages:[{role:'user',content}]});
  if(res.stop_reason==='refusal')throw{code:'refusal'};const t=res.content.find(x=>x.type==='text');return json?JSON.parse(t?t.text:'{}'):(t?t.text:'')}
 async function ask(prompt,img){return Promise.race([llm(prompt,img,true),new Promise((_,no)=>setTimeout(()=>no({code:'timeout'}),img?45000:30000))])}
@@ -599,7 +605,7 @@ const sm={json:(p,o)=>ask(p,o&&o.images&&o.images[0])};
 function aiOn(){const on=!!getKey();$('sumb').hidden=!on;$('aibox').hidden=false;$('phbox').hidden=false;$('phl').textContent=on?'צלם את הצלחת, ו־'+(isGem()?'Gemini':'Claude')+' יזהה מה יש בה':'צילום ארוחה: לחץ כדי להפעיל';$('ph').disabled=!on;$('kn').textContent=on?'מפתח '+(isGem()?'Gemini':'Claude')+' שמור. הזיהוי פעיל.':'אין מפתח. הזיהוי כבוי.'}
 $('kf').addEventListener('submit',e=>{e.preventDefault();const k=$('apikey').value.replace(/[\s"'`]/g,'');if(k.length<20){$('kn').textContent='המפתח קצר מדי. העתק אותו שוב במלואו מ־AI Studio.';return}try{localStorage.setItem(KK,k)}catch(x){}client=null;$('apikey').value='';aiOn()});
 $('kdel').onclick=()=>{try{localStorage.removeItem(KK)}catch(x){}client=null;aiOn()};
-$('phbox').addEventListener('click',e=>{if(getKey())return;e.preventDefault();const k=$('apikey');k.closest('section,details')?.setAttribute('open','');k.scrollIntoView({behavior:'smooth',block:'center'});$('kn').textContent='כדי לצלם ארוחות, הדבק כאן את מפתח Gemini ולחץ שמור.';setTimeout(()=>k.focus(),400)});$('ph').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{IMG=await shrink(f)}catch(x){IMG=f}e.target.value='';$('aibtn').click()});
+$('phbox').addEventListener('click',e=>{if(getKey())return;e.preventDefault();const k=$('apikey');k.closest('section,details')?.setAttribute('open','');k.scrollIntoView({behavior:'smooth',block:'center'});$('kn').textContent='כדי לצלם ארוחות, הדבק כאן את מפתח Gemini ולחץ שמור.';setTimeout(()=>k.focus(),400)});$('ph').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;let b=f;try{b=await shrink(f)}catch(x){}e.target.value='';attachImg(b)});
 aiOn();
 $('sumb').onclick=async()=>{const b=$('sumb'),o=$('sumt'),d=day(cur),t=tot(d.items),sc=score(t),T=tg();b.disabled=true;b.textContent='מסכם…';
  try{
@@ -608,14 +614,26 @@ $('sumb').onclick=async()=>{const b=$('sumb'),o=$('sumt'),d=day(cur),t=tot(d.ite
  catch(e){o.textContent=e&&e.status===401?'המפתח לא תקין.':'הסיכום לא זמין כרגע.';o.hidden=false}
  b.disabled=false;b.textContent='סיכום היום והמלצות'};
 {
- $('aibtn').onclick=async()=>{if(!getKey()&&!IMG){localAdd($('aiq').value);return}const _tt=takeTime($('aiq').value.trim());if(_tt.tm){$('tm').value=_tt.tm;$('tm').dataset.touched=1;$('meal').value=mealOf(_tt.tm)}const q=_tt.q;if(!q&&!IMG)return;const b=$('aibtn');b.disabled=true;b.textContent='מחשב…';$('ainote').hidden=true;
-  try{const r=await sm.json(`You are a nutrition estimator for an Israeli kosher keto food log. The user wrote (Hebrew) what they ate: """${q.replace(/"""/g,'')}"""${IMG?' A photo of the plate is attached: identify each food and estimate portion size from the photo (use the text as extra hints).':''}
-Split into separate foods. For each, estimate realistic Israeli portion grams if not given, and the macros FOR THAT PORTION: fat g, protein g, net carbs g (carbs minus fiber). Kashrut: "ח" dairy, "ב" meat, "פ" parve.
-Return only JSON: {"items":[{"n":"Hebrew name with amount","k":"ח|ב|פ","g":number,"f":number,"p":number,"c":number}]}`,IMG?{modelTier:'default',images:[IMG]}:{modelTier:'default'});IMG=null;
-   const its=(r&&r.items)||[];const m=$('meal').value;its.forEach(x=>{const n=+x.f||0,p=+x.p||0,c=+x.c||0;day(cur).items.push({n:String(x.n||'מזון').slice(0,80),k:['ח','ב','פ'].includes(x.k)?x.k:'פ',q:'הערכה, '+Math.round(+x.g||0)+' גר\'',g:+x.g||0,f:n,p,c,meal:m,tm:TM(),t:Date.now()})});
-   if(its.length){saveDay(cur);render();$('aiq').value='';$('ainote').textContent='נוספו '+its.length+' פריטים לפי הערכה. לא נכון? לחץ "בטל" בהודעה למטה, או מחק פריט ביומן של היום.';{const d=day(cur),n=its.length;toast('זוהו ונוספו '+n+' פריטים',()=>{d.items.splice(-n);saveDay(cur);render()})}}else $('ainote').textContent='לא הצלחתי לפרק את התיאור. נסה לפרט יותר.';
-  }catch(e){const why=e&&e.status===401?'המפתח לא תקין':e&&e.status===429?'עברת את המכסה היומית של Gemini':e&&e.code==='timeout'?'Gemini לא ענה תוך 25 שניות':'אין חיבור ל־Gemini';if(q&&!IMG){localAdd(q);$('ainote').textContent=why+', אז זיהיתי מהרשימה שבאפליקציה. '+$('ainote').textContent}else $('ainote').textContent=why+'. נסה שוב, או הזן מהרשימה.'}
-  $('ainote').hidden=false;b.disabled=false;b.textContent='זהה'}}
+ $('aibtn').onclick=async()=>{if(!getKey()&&!IMG){if(/^(תתקן|תקן|תיקון|לתקן)/.test($('aiq').value.trim())){$('ainote').hidden=false;$('ainote').textContent='תיקון בטקסט עובד עם מפתח Gemini. בלי מפתח אפשר למחוק פריט ולכתוב אותו מחדש.';return}localAdd($('aiq').value);return}const _tt=takeTime($('aiq').value.trim());if(_tt.tm){$('tm').value=_tt.tm;$('tm').dataset.touched=1;$('meal').value=mealOf(_tt.tm)}const q=_tt.q;if(!q&&!IMG)return;const b=$('aibtn');b.disabled=true;b.textContent='מחשב…';$('ainote').hidden=true;
+  try{const fix=/^(תתקן|תקן|תיקון|לתקן)[:\s]/.test(q),d=day(cur),img=IMG;const qq=q.replace(/^(תתקן|תקן|תיקון|לתקן)[:\s]*/,'').replace(/"""/g,'');
+   const RULES=`Rules: list each distinct food actually eaten. A composite dish is ONE item that already includes its base ingredients (e.g. shakshuka = tomato sauce + the eggs cooked in it); things eaten alongside or added on top (cheese, bread, salad) are separate items. Never count the same ingredient twice. Use any amounts the user gives; otherwise assume a typical Israeli home portion, or judge size from the photo. Macros are FOR THAT PORTION: fat g, protein g, net carbs g (carbs minus fiber). n = short Hebrew name with the amount, e.g. "גרעיני רימון, 3 כפות". k = kashrut: "ח" dairy, "ב" meat, "פ" parve. g = grams.`;
+   let prompt,opts={modelTier:'default'};
+   if(fix){const L=d.items.map((x,i)=>({i,n:x.n,k:x.k,g:Math.round(x.g||0),f:r1(x.f),p:r1(x.p),c:r1(x.c)}));
+    prompt=`You maintain an Israeli kosher keto food log. Today's log as JSON (i = index): ${JSON.stringify(L)}
+The user wrote a correction in Hebrew: """${qq}"""
+Apply it smartly: change amounts (recompute macros), remove, add, or split items as asked. Items the correction does not touch stay exactly as they are, with the same i. ${RULES}
+Return only JSON with the full updated list: {"items":[{"i":number,"n":"…","k":"ח|ב|פ","g":number,"f":number,"p":number,"c":number}]} where i is the original index, or -1 for a new item.`}
+   else{prompt=`You are a smart nutrition estimator for an Israeli kosher keto food log. The user described what they ate (Hebrew, free text): """${qq||'(no text)'}"""${img?' A photo of the food is attached: identify the foods and portion sizes from it, and use the text as an explanation and hints.':''}
+${RULES}
+Return only JSON: {"items":[{"n":"…","k":"ח|ב|פ","g":number,"f":number,"p":number,"c":number}]}`;if(img)opts.images=[img]}
+   const r=await sm.json(prompt,opts);clearImg();
+   const clean=x=>({n:String(x.n||'מזון').slice(0,80),k:['ח','ב','פ'].includes(x.k)?x.k:'פ',q:'הערכה, '+Math.round(+x.g||0)+' גר\'',g:+x.g||0,f:+x.f||0,p:+x.p||0,c:+x.c||0});
+   const its=(r&&Array.isArray(r.items))?r.items:[];
+   if(fix){if(!its.length&&d.items.length)throw{code:'empty'};const old=d.items.slice();d.items=its.map(x=>{const o=old[+x.i]||{};return{...o,...clean(x),meal:o.meal||$('meal').value,tm:o.tm!=null?o.tm:TM(),t:o.t||Date.now()}});saveDay(cur);render();$('aiq').value='';$('ainote').textContent='התיקון בוצע. היומן עודכן.';toast('התיקון בוצע',()=>{d.items=old;saveDay(cur);render()})}
+   else if(its.length){const m=$('meal').value;its.forEach(x=>d.items.push({...clean(x),meal:m,tm:TM(),t:Date.now()}));saveDay(cur);render();$('aiq').value='';$('ainote').textContent='נוספו: '+its.map(x=>x.n).join(' · ')+'. משהו לא מדויק? כתוב למשל "תתקן: הגבינה 50 גרם".';{const n=its.length;toast('נוספו '+n+' פריטים',()=>{d.items.splice(-n);saveDay(cur);render()})}}
+   else $('ainote').textContent='לא הצלחתי להבין את התיאור. נסה לפרט קצת יותר.';
+  }catch(e){const why=e&&e.status===401?'המפתח לא תקין':e&&e.status===429?'עברת את המכסה היומית של Gemini':e&&e.code==='timeout'?'Gemini לא ענה תוך 25 שניות':'אין חיבור ל־Gemini';if(q&&!IMG&&!/^(תתקן|תקן|תיקון|לתקן)/.test(q)){localAdd(q);$('ainote').textContent=why+', אז זיהיתי מהרשימה שבאפליקציה. '+$('ainote').textContent}else $('ainote').textContent=why+'. נסה שוב, או הזן מהרשימה.'}
+  $('ainote').hidden=false;b.disabled=false;b.textContent='הוסף ליומן'}}
 
 $('adf').addEventListener('submit',e=>{e.preventDefault();S.adFrom=$('s_adFrom').value||S.adFrom;const n=parseInt($('s_adDays').value);if(n>=0)S.adDays=n;const c=parseFloat($('s_adC').value);if(c>0)S.adC=c;put('meta/settings',S);fillSet();render()});
 $('s_anim').addEventListener('change',e=>{S.anim=e.target.checked?1:0;put('meta/settings',S);document.body.classList.toggle('noanim',!S.anim)});
