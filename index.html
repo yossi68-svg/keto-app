@@ -85,7 +85,7 @@ label.f{display:grid;gap:4px;font-size:14px;color:var(--mut)}
 .src{display:grid;gap:14px}
 .src p{margin:0}
 .src a{color:var(--carb)}
-details summary{cursor:pointer;font:700 20px Rubik,sans-serif;min-height:44px;display:flex;align-items:center}
+details summary{cursor:pointer;font:700 20px Rubik,sans-serif;min-height:44px;display:flex;align-items:center;list-style:none}details summary::-webkit-details-marker{display:none}details summary::after{content:"";width:10px;height:10px;border:solid currentColor;border-width:0 3px 3px 0;transform:rotate(45deg);margin-inline-start:auto;margin-inline-end:6px;transition:transform .2s}details[open]>summary::after{transform:rotate(-135deg)}
 .status{font-size:13px;opacity:.8}
 .routine{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:8px;margin-bottom:18px}
 .routine button{min-height:56px;background:var(--card);color:var(--ink);border:2px solid var(--rb);border-radius:14px;font-weight:700;line-height:1.2;padding:6px 10px}
@@ -241,7 +241,7 @@ details summary{cursor:pointer;font:700 20px Rubik,sans-serif;min-height:44px;di
   </details>
  </section>
  <section>
-  <details>
+  <details open>
    <summary>גיבוי, שחזור ועדכון</summary>
    <div class="row" style="margin-bottom:10px"><span id="ver" class="note" style="flex:1"></span><button type="button" class="ghost" id="upd">בדוק עדכון</button></div>
    <p class="note">כל הנתונים שמורים רק בטלפון הזה. כדאי לשמור גיבוי פעם בשבוע: העתק את הטקסט ושמור אותו בהערה או בוואטסאפ לעצמך.</p>
@@ -449,7 +449,7 @@ ready=true;
 $('bk').onclick=async()=>{const t=JSON.stringify({days,S,W,C});$('bkt').value=t;try{await navigator.clipboard.writeText(t);$('bkn').textContent='הגיבוי הועתק.'}catch(e){$('bkn').textContent='סמן את הטקסט והעתק ידנית.'}};
 $('rsbtn').onclick=()=>{try{const o=JSON.parse($('bkt').value);if(!o.days)throw 0;days=o.days;S={...DEF,...o.S};W=o.W||[];C=o.C||[];lsSave();fillSet();render();$('bkn').textContent='שוחזר.'}catch(e){$('bkn').textContent='הטקסט אינו גיבוי תקין.'}};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-const APP_VER='1.3';$('ver').textContent='גרסה '+APP_VER;
+const APP_VER='1.4';$('ver').textContent='גרסה '+APP_VER;
 $('upd').onclick=async()=>{const b=$('upd');b.disabled=true;b.textContent='בודק…';
  try{const v=(await (await fetch('version.json?'+Date.now(),{cache:'no-store'})).json()).v;
   if(v===APP_VER){b.textContent='זו הגרסה האחרונה';setTimeout(()=>{b.disabled=false;b.textContent='בדוק עדכון'},2500);return}
@@ -473,7 +473,7 @@ let IMG=null;
 const shrink=f=>new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,1024/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):no(),'image/jpeg',.85)};im.onerror=no;im.src=u});
 const KK='keto-apikey',getKey=()=>{try{return localStorage.getItem(KK)||''}catch(e){return''}};
 let client=null;
-const isGem=()=>/^AIza/.test(getKey());
+const isGem=()=>!/^sk-ant-/.test(getKey());
 async function b64of(img){return new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(',')[1]);fr.readAsDataURL(img)})}
 // one entry point for both providers; json=true returns parsed JSON
 async function llm(prompt,img,json){
@@ -489,7 +489,7 @@ async function llm(prompt,img,json){
 async function ask(prompt,img){return llm(prompt,img,true)}
 const sm={json:(p,o)=>ask(p,o&&o.images&&o.images[0])};
 function aiOn(){const on=!!getKey();$('sumb').hidden=!on;$('aibox').hidden=!on;$('phbox').hidden=false;$('phl').textContent=on?'צלם את הצלחת, ו־'+(isGem()?'Gemini':'Claude')+' יזהה מה יש בה':'צילום ארוחה: לחץ כדי להפעיל';$('ph').disabled=!on;$('kn').textContent=on?'מפתח '+(isGem()?'Gemini':'Claude')+' שמור. הזיהוי פעיל.':'אין מפתח. הזיהוי כבוי.'}
-$('kf').addEventListener('submit',e=>{e.preventDefault();const k=$('apikey').value.trim();if(!/^(sk-ant-|AIza)/.test(k)){$('kn').textContent='זה לא נראה כמו מפתח של Claude (sk-ant-) או של Gemini (AIza).';return}try{localStorage.setItem(KK,k)}catch(x){}client=null;$('apikey').value='';aiOn()});
+$('kf').addEventListener('submit',e=>{e.preventDefault();const k=$('apikey').value.replace(/[\s"'`]/g,'');if(k.length<20){$('kn').textContent='המפתח קצר מדי. העתק אותו שוב במלואו מ־AI Studio.';return}try{localStorage.setItem(KK,k)}catch(x){}client=null;$('apikey').value='';aiOn()});
 $('kdel').onclick=()=>{try{localStorage.removeItem(KK)}catch(x){}client=null;aiOn()};
 $('phbox').addEventListener('click',e=>{if(getKey())return;e.preventDefault();const k=$('apikey');k.closest('section,details')?.setAttribute('open','');k.scrollIntoView({behavior:'smooth',block:'center'});$('kn').textContent='כדי לצלם ארוחות, הדבק כאן את מפתח Gemini ולחץ שמור.';setTimeout(()=>k.focus(),400)});$('ph').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{IMG=await shrink(f)}catch(x){IMG=f}e.target.value='';$('aibtn').click()});
 aiOn();
