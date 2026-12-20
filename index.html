@@ -153,6 +153,7 @@ details summary{cursor:pointer;font:700 20px Rubik,sans-serif;min-height:44px;di
    </div>
    <div class="bars" id="bars"></div>
   </div>
+  <p class="hstreak" id="adapt" hidden style="background:rgba(242,169,59,.18)"></p>
   <p class="hstreak" id="hstreak" hidden></p>
   <p class="status" id="status">נשמר בטלפון הזה</p>
   <button type="button" id="sumb" hidden style="margin-bottom:6px">סיכום היום והמלצות</button>
@@ -253,6 +254,10 @@ details summary{cursor:pointer;font:700 20px Rubik,sans-serif;min-height:44px;di
     <button type="submit" style="align-self:end">שמור יעדים</button>
    </form>
    <p class="note" id="tgt"></p>
+   <h3 style="margin-top:18px">שלב הסתגלות (דל"פ)</h3>
+   <p class="note">בימים הראשונים יורדים בהדרגה: עד 50 גר' פחמימה ביום, ואז עוברים ליעד הקיטו. כך הגוף מתרגל בלי "שפעת קיטו". בשלב הזה הציון מחושב לפי יעד הפחמימות המקל. אם כבר הרגשת שאתה בקטוזיס, אפשר לקצר.</p>
+   <form class="set" id="adf"><label class="f">התחלה<input id="s_adFrom" type="date"></label><label class="f">ימים<input id="s_adDays" type="number" min="0" max="21" step="1"></label><label class="f">פחמימה בשלב (גר')<input id="s_adC" type="number" min="20" max="100" step="5"></label><button type="submit" style="align-self:end">שמור</button></form>
+   <p class="note" id="adn"></p>
    <label class="el" style="display:flex;gap:10px;align-items:center;margin-top:14px"><input type="checkbox" id="s_anim"> אנימציות (טבעת, להבה, כוכב)</label>
    <h3 style="margin-top:18px">איפוס</h3>
    <p class="note">מוחק את כל מה שנרשם ביומן ואת המשקלים. היעדים, המזונות שלך והמפתח נשארים.</p>
@@ -330,7 +335,7 @@ const skipDay=d=>(d.getDay()===6||FASTS[ds(d)])&&!(days[ds(d)]||{items:[]}).item
 const KN={'ח':'חלבי','ב':'בשרי','פ':'פרווה'};
 const MEALS=['בוקר','צהריים','ערב','נשנוש'];
 const ELS=[['salt','חצי כפית מלח בבוקר','כ־1.2 גר\' נתרן, במים או על האוכל'],['na','עוד מלח במהלך היום: מרק או ציר מלוח, זיתים, מלפפון חמוץ','סה"כ 4–5 גר\' נתרן ביום, לפי פיני ווולק'],['k','אשלגן ומגנזיום מהאוכל: אבוקדו, עלים ירוקים, פטריות, סלמון, מקדמיה',''],['w','מים 2.5–3 ליטר','צמא ושתן כהה הם סימן לחסר']];
-const DEF={kcal:1850,fat:70,pro:25,carb:5,start:100,goal:90,h:187,anim:1};
+const DEF={kcal:1850,fat:70,pro:25,carb:5,start:100,goal:90,h:187,anim:1,adFrom:'',adDays:7,adC:50};
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const r1=x=>Math.round(x*10)/10;
@@ -374,7 +379,8 @@ function renderWk(){const now=new Date(),d=now.getDay(),show=(d===6&&now.getHour
 
 const day=d=>{const x=days[d]||(days[d]={items:[],el:{}});if(!x.act)x.act=[];return x};
 // targets & score
-function tg(){const k=S.kcal;return{k,c:Math.round(k*S.carb/100/4),p:Math.round(k*S.pro/100/4),f:Math.round(k*S.fat/100/9)}}
+function adN(d=cur){if(!S.adFrom||!(S.adDays>0))return 0;const n=Math.round((parse(d)-parse(S.adFrom))/864e5)+1;return n>=1&&n<=S.adDays?n:0}
+function tg(d=cur){const k=S.kcal,a=adN(d);return{k,c:a?Math.round(S.adC||50):Math.round(k*S.carb/100/4),p:Math.round(k*S.pro/100/4),f:Math.round(k*S.fat/100/9)}}
 function tot(items){const t={f:0,p:0,c:0};items.forEach(i=>{t.f+=i.f;t.p+=i.p;t.c+=i.c});t.k=t.f*9+t.p*4+t.c*4;return t}
 function score(t){if(!t.k)return null;const T=tg();
  const cs=t.c<=T.c?45:Math.max(0,45*(1-(t.c-T.c)/T.c));
@@ -390,10 +396,12 @@ function verdict(t,sc){const T=tg(),fz=FASTS[cur];if(fz&&!sc)return'היום '+f
 // render
 function bar(lab,val,max,col,mark,txt,near){const w=Math.min(100,max?val/max*100:0);return`<div class="bar"><div class="lab"><span>${lab}</span><b>${txt}</b></div><div class="track"><i class="${near?'near':''}" style="width:${w}%;background:${col}"></i>${mark!=null?`<u style="inset-inline-start:${Math.min(100,mark)}%"></u>`:''}</div></div>`}
 function render(){
+ if(!S.adFrom){S.adFrom=ds(new Date());if(ready)put('meta/settings',S)}
  const d=day(cur),t=tot(d.items),T=tg(),sc=score(t);
  const dt=parse(cur),td=ds(new Date());
  $('dlabel').textContent=cur===td?'היום':dt.toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'numeric'});
  $('score').textContent=sc?sc.s:FASTS[cur]?'צום':'–';
+ {const a=adN(),el=$('adapt');el.hidden=!a;el.innerHTML=a?`שלב הסתגלות: יום <b>${a}</b> מתוך ${S.adDays} · דל"פ, עד ${S.adC} גר' פחמימה`:''}
  $('arc').setAttribute('stroke-dashoffset',326.7*(1-(sc?sc.s:0)/100));
  {const rg=document.querySelector('.ring'),v=sc?sc.s:0,pv=+(rg.dataset.v||-1);rg.classList.toggle('good',v>=80);rg.classList.toggle('mid',!!sc&&v<50);
   if(pv>=0&&v!==pv){rg.classList.remove('pop');void rg.offsetWidth;rg.classList.add('pop')}rg.dataset.v=v;
@@ -436,7 +444,7 @@ function renderH(){const st=streakN();const hs=$('hstreak');hs.hidden=!st;hs.inn
  $('streak').textContent=st?`רצף: ${st} ימים ברציפות עם ציון 80 ומעלה (שבת או יום צום בלי הזנה לא שוברים את הרצף).`:'ימים עם ציון 80 ומעלה נספרים כאן ברצף.';
 const out=[],base=parse(cur);for(let i=13;i>=0;i--){const d=new Date(base);d.setDate(d.getDate()-i);const k=ds(d),sc=score(tot((days[k]||{items:[]}).items));out.push(`<div class="${k===cur?'today':''}" title="${k}"><span class="${sc&&sc.s>=90?'st9':''}">${sc?(sc.s>=90?'★'+sc.s:sc.s):FASTS[k]?'צום':''}</span><i style="height:${sc?sc.s:0}%"></i><span>${d.getDate()}/${d.getMonth()+1}</span></div>`)}
  $('hist').innerHTML=out.join('')}
-function fillSet(){$('s_anim').checked=!!S.anim;['kcal','fat','pro','carb','start','goal','h'].forEach(k=>$('s_'+k).value=S[k]);const T=tg();$('tgt').textContent=`היעדים בגרמים: ${T.f} גר' שומן, ${T.p} גר' חלבון, ${T.c} גר' פחמימה נטו, ${T.k} קק"ל.`;
+function fillSet(){if(!S.adFrom)S.adFrom=ds(new Date());$('s_anim').checked=!!S.anim;$('s_adFrom').value=S.adFrom||'';$('s_adDays').value=S.adDays;$('s_adC').value=S.adC;{const a=adN(ds(new Date()));let end='';if(S.adFrom){const e=parse(S.adFrom);e.setDate(e.getDate()+S.adDays);end=e.toLocaleDateString('he-IL',{day:'numeric',month:'numeric'})}$('adn').textContent=!(S.adDays>0)?'שלב ההסתגלות כבוי.':a?`היום יום ${a}. מ־${end} היעד הוא ${Math.round(S.kcal*S.carb/100/4)} גר' פחמימה נטו.`:S.adFrom&&parse(ds(new Date()))>=parse(S.adFrom)?'שלב ההסתגלות הסתיים. עכשיו קיטו מלא.':''}['kcal','fat','pro','carb','start','goal','h'].forEach(k=>$('s_'+k).value=S[k]);const T=tg();$('tgt').textContent=`היעדים בגרמים: ${T.f} גר' שומן, ${T.p} גר' חלבון, ${T.c} גר' פחמימה נטו, ${T.k} קק"ל.`;
  $('clist').innerHTML=C.length?'במאגר שלך: '+C.map((x,i)=>`${esc(x.n)} <button type="button" class="ghost" data-cdel="${i}" style="min-height:32px;padding:0 8px">הסר</button>`).join(' · '):''}
 // food search
 function units(f){const u=$('unit');u.innerHTML=(f&&f.u?`<option value="u">${esc(f.u)} (${f.ug} גר')</option>`:'')+'<option value="g">גרם</option>';u.value=f&&f.u?'u':'g';$('amt').value=f&&f.u?1:100;prev()}
@@ -530,7 +538,7 @@ ready=true;
 $('bk').onclick=async()=>{const t=JSON.stringify({days,S,W,C});$('bkt').value=t;try{await navigator.clipboard.writeText(t);$('bkn').textContent='הגיבוי הועתק.'}catch(e){$('bkn').textContent='סמן את הטקסט והעתק ידנית.'}};
 $('rsbtn').onclick=()=>{try{const o=JSON.parse($('bkt').value);if(!o.days)throw 0;days=o.days;S={...DEF,...o.S};W=o.W||[];C=o.C||[];lsSave();fillSet();render();$('bkn').textContent='שוחזר.'}catch(e){$('bkn').textContent='הטקסט אינו גיבוי תקין.'}};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-const APP_VER='1.8';$('ver').textContent='גרסה '+APP_VER;
+const APP_VER='1.9';$('ver').textContent='גרסה '+APP_VER;
 $('upd').onclick=async()=>{const b=$('upd');b.disabled=true;b.textContent='בודק…';
  try{const v=(await (await fetch('version.json?'+Date.now(),{cache:'no-store'})).json()).v;
   if(v===APP_VER){b.textContent='זו הגרסה האחרונה';setTimeout(()=>{b.disabled=false;b.textContent='בדוק עדכון'},2500);return}
@@ -590,6 +598,7 @@ Return only JSON: {"items":[{"n":"Hebrew name with amount","k":"ח|ב|פ","g":nu
   }catch(e){$('ainote').textContent=e&&e.status===401?'המפתח לא תקין. בדוק אותו בהגדרות.':e&&e.status===429?'יותר מדי בקשות, נסה בעוד דקה.':'ההערכה לא זמינה כרגע. בדוק חיבור לאינטרנט, או הזן מהרשימה.'}
   $('ainote').hidden=false;b.disabled=false;b.textContent='זהה'}}
 
+$('adf').addEventListener('submit',e=>{e.preventDefault();S.adFrom=$('s_adFrom').value||S.adFrom;const n=parseInt($('s_adDays').value);if(n>=0)S.adDays=n;const c=parseFloat($('s_adC').value);if(c>0)S.adC=c;put('meta/settings',S);fillSet();render()});
 $('s_anim').addEventListener('change',e=>{S.anim=e.target.checked?1:0;put('meta/settings',S);document.body.classList.toggle('noanim',!S.anim)});
 
 const pdb=new Promise((ok,no)=>{const r=indexedDB.open('keto-photos',1);r.onupgradeneeded=()=>r.result.createObjectStore('p',{keyPath:'d'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
