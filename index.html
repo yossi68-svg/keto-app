@@ -53,10 +53,10 @@ label.f{display:grid;gap:4px;font-size:14px;color:var(--mut)}
 .k-ח{color:var(--carb)}.k-ב{color:var(--pro)}.k-פ{color:var(--mut)}
 .prev{font-size:14px;color:var(--mut);margin-top:8px;min-height:1.5em}
 [hidden]{display:none!important}
-.photo{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;min-height:48px;border:2px dashed var(--band);border-radius:12px;cursor:pointer;font-weight:700;color:var(--ink)}
+.photo{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 10px;min-height:60px;background:var(--ink);color:var(--bg);border-radius:14px;cursor:pointer;font-weight:700;font-size:18px}.photo input{position:absolute;opacity:0;width:1px;height:1px}.photo::before{content:"";width:26px;height:20px;border:3px solid currentColor;border-radius:6px;box-sizing:border-box;background:radial-gradient(circle,currentColor 0 4px,transparent 5px)}
 .photo input{position:absolute;opacity:0;width:1px;height:1px}
 .photo:focus-within{outline:3px solid var(--carb)}
-.ai{margin-top:16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+.ai{margin:0 0 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
 .meals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
 .meal{background:var(--card);border-radius:14px;padding:14px}
 .meal h3{font-size:18px;display:flex;justify-content:space-between;gap:8px;margin-bottom:8px}
@@ -122,7 +122,7 @@ details summary{cursor:pointer;font:700 20px Rubik,sans-serif;min-height:44px;di
   </div>
   <div class="hero">
    <div class="ring" aria-live="polite">
-    <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="12"/><circle id="arc" cx="60" cy="60" r="52" fill="none" stroke="#1b1035" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg>
+    <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke-width="12" style="stroke:var(--track,rgba(255,255,255,.45))"/><circle id="arc" cx="60" cy="60" r="52" fill="none" style="stroke:var(--arc,#1b1035)" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg>
     <div class="v"><b id="score">–</b><span>ציון קיטו להיום</span></div>
    </div>
    <div class="bars" id="bars"></div>
@@ -135,6 +135,11 @@ details summary{cursor:pointer;font:700 20px Rubik,sans-serif;min-height:44px;di
 <main class="wrap">
  <section>
   <h2>מה אכלת?</h2>
+  <label class="photo" id="phbox" hidden><input type="file" id="ph" accept="image/*" capture="environment"><span id="phl">צלם את הצלחת, והיא תזוהה אוטומטית</span></label>
+  <div class="ai" id="aibox" hidden>
+   <input id="aiq" placeholder="או כתוב במילים: 2 ביצים בחמאה עם חצי אבוקדו וסלט">
+   <button id="aibtn" type="button">זהה</button>
+  </div>
   <div class="routine" id="routine"></div>
   <form class="add" id="addf" autocomplete="off">
    <label class="f q sugg">מזון
@@ -153,11 +158,6 @@ details summary{cursor:pointer;font:700 20px Rubik,sans-serif;min-height:44px;di
   <p class="note" id="bcnote"></p>
   <div class="chips" id="chips"></div>
    <form class="set" id="qa"><label class="f" style="grid-column:1/-1">מה זה<input id="qa_n" placeholder="למשל: סלט במסעדה"></label><label class="f">שומן (גר')<input id="qa_f" type="number" inputmode="decimal" step="any"></label><label class="f">חלבון (גר')<input id="qa_p" type="number" inputmode="decimal" step="any"></label><label class="f">פחמימה נטו (גר')<input id="qa_c" type="number" inputmode="decimal" step="any"></label><button type="submit" style="align-self:end">הוסף</button></form></details>
-  <div class="ai" id="aibox" hidden>
-   <input id="aiq" placeholder="או תאר במילים: 2 ביצים בחמאה עם חצי אבוקדו וסלט">
-   <button id="aibtn" type="button">חשב עם Claude</button>
-  </div>
-  <label class="photo" id="phbox" hidden><input type="file" id="ph" accept="image/*" capture="environment"><span>צלם את הצלחת, ו־Claude יזהה מה יש בה</span></label>
   <p class="note" id="ainote" hidden></p>
  </section>
  <section id="recipes">
@@ -449,7 +449,7 @@ ready=true;
 $('bk').onclick=async()=>{const t=JSON.stringify({days,S,W,C});$('bkt').value=t;try{await navigator.clipboard.writeText(t);$('bkn').textContent='הגיבוי הועתק.'}catch(e){$('bkn').textContent='סמן את הטקסט והעתק ידנית.'}};
 $('rsbtn').onclick=()=>{try{const o=JSON.parse($('bkt').value);if(!o.days)throw 0;days=o.days;S={...DEF,...o.S};W=o.W||[];C=o.C||[];lsSave();fillSet();render();$('bkn').textContent='שוחזר.'}catch(e){$('bkn').textContent='הטקסט אינו גיבוי תקין.'}};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-const APP_VER='1.1';$('ver').textContent='גרסה '+APP_VER;
+const APP_VER='1.2';$('ver').textContent='גרסה '+APP_VER;
 $('upd').onclick=async()=>{const b=$('upd');b.disabled=true;b.textContent='בודק…';
  try{const v=(await (await fetch('version.json?'+Date.now(),{cache:'no-store'})).json()).v;
   if(v===APP_VER){b.textContent='זו הגרסה האחרונה';setTimeout(()=>{b.disabled=false;b.textContent='בדוק עדכון'},2500);return}
@@ -488,10 +488,10 @@ async function llm(prompt,img,json){
  if(res.stop_reason==='refusal')throw{code:'refusal'};const t=res.content.find(x=>x.type==='text');return json?JSON.parse(t?t.text:'{}'):(t?t.text:'')}
 async function ask(prompt,img){return llm(prompt,img,true)}
 const sm={json:(p,o)=>ask(p,o&&o.images&&o.images[0])};
-function aiOn(){const on=!!getKey();$('sumb').hidden=!on;$('aibox').hidden=!on;$('phbox').hidden=!on;$('kn').textContent=on?'מפתח '+(isGem()?'Gemini':'Claude')+' שמור. הזיהוי פעיל.':'אין מפתח. הזיהוי כבוי.'}
+function aiOn(){const on=!!getKey();$('sumb').hidden=!on;$('aibox').hidden=!on;$('phbox').hidden=false;$('phl').textContent=on?'צלם את הצלחת, ו־'+(isGem()?'Gemini':'Claude')+' יזהה מה יש בה':'צילום ארוחה: לחץ כדי להפעיל';$('ph').disabled=!on;$('kn').textContent=on?'מפתח '+(isGem()?'Gemini':'Claude')+' שמור. הזיהוי פעיל.':'אין מפתח. הזיהוי כבוי.'}
 $('kf').addEventListener('submit',e=>{e.preventDefault();const k=$('apikey').value.trim();if(!/^(sk-ant-|AIza)/.test(k)){$('kn').textContent='זה לא נראה כמו מפתח של Claude (sk-ant-) או של Gemini (AIza).';return}try{localStorage.setItem(KK,k)}catch(x){}client=null;$('apikey').value='';aiOn()});
 $('kdel').onclick=()=>{try{localStorage.removeItem(KK)}catch(x){}client=null;aiOn()};
-$('ph').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{IMG=await shrink(f)}catch(x){IMG=f}e.target.value='';$('aibtn').click()});
+$('phbox').addEventListener('click',e=>{if(getKey())return;e.preventDefault();const k=$('apikey');k.closest('section,details')?.setAttribute('open','');k.scrollIntoView({behavior:'smooth',block:'center'});$('kn').textContent='כדי לצלם ארוחות, הדבק כאן את מפתח Gemini ולחץ שמור.';setTimeout(()=>k.focus(),400)});$('ph').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{IMG=await shrink(f)}catch(x){IMG=f}e.target.value='';$('aibtn').click()});
 aiOn();
 $('sumb').onclick=async()=>{const b=$('sumb'),o=$('sumt'),d=day(cur),t=tot(d.items),sc=score(t),T=tg();b.disabled=true;b.textContent='מסכם…';
  try{
@@ -507,7 +507,7 @@ Return only JSON: {"items":[{"n":"Hebrew name with amount","k":"ח|ב|פ","g":nu
    const its=(r&&r.items)||[];const m=$('meal').value;its.forEach(x=>{const n=+x.f||0,p=+x.p||0,c=+x.c||0;day(cur).items.push({n:String(x.n||'מזון').slice(0,80),k:['ח','ב','פ'].includes(x.k)?x.k:'פ',q:'הערכה, '+Math.round(+x.g||0)+' גר\'',g:+x.g||0,f:n,p,c,meal:m,t:Date.now()})});
    if(its.length){saveDay(cur);render();$('aiq').value='';$('ainote').textContent='נוספו '+its.length+' פריטים לפי הערכה של Claude. אפשר למחוק ולהזין ידנית אם משהו לא נראה נכון.'}else $('ainote').textContent='לא הצלחתי לפרק את התיאור. נסה לפרט יותר.';
   }catch(e){$('ainote').textContent=e&&e.status===401?'המפתח לא תקין. בדוק אותו בהגדרות.':e&&e.status===429?'יותר מדי בקשות, נסה בעוד דקה.':'ההערכה לא זמינה כרגע. בדוק חיבור לאינטרנט, או הזן מהרשימה.'}
-  $('ainote').hidden=false;b.disabled=false;b.textContent='חשב עם Claude'}}
+  $('ainote').hidden=false;b.disabled=false;b.textContent='זהה'}}
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#q,#amt,#aiq,#wkg,#rq,#qa_n,#qa_f,#qa_p,#qa_c,#bkt,#bcn').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
