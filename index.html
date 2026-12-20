@@ -557,7 +557,7 @@ ready=true;
 $('bk').onclick=async()=>{const t=JSON.stringify({days,S,W,C});$('bkt').value=t;try{await navigator.clipboard.writeText(t);$('bkn').textContent='הגיבוי הועתק.'}catch(e){$('bkn').textContent='סמן את הטקסט והעתק ידנית.'}};
 $('rsbtn').onclick=()=>{try{const o=JSON.parse($('bkt').value);if(!o.days)throw 0;days=o.days;S={...DEF,...o.S};W=o.W||[];C=o.C||[];lsSave();fillSet();render();$('bkn').textContent='שוחזר.'}catch(e){$('bkn').textContent='הטקסט אינו גיבוי תקין.'}};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-const APP_VER='2.0';$('ver').textContent='גרסה '+APP_VER;
+const APP_VER='2.1';$('ver').textContent='גרסה '+APP_VER;
 $('upd').onclick=async()=>{const b=$('upd');b.disabled=true;b.textContent='בודק…';
  try{const v=(await (await fetch('version.json?'+Date.now(),{cache:'no-store'})).json()).v;
   if(v===APP_VER){b.textContent='זו הגרסה האחרונה';setTimeout(()=>{b.disabled=false;b.textContent='בדוק עדכון'},2500);return}
@@ -587,14 +587,14 @@ async function b64of(img){return new Promise(ok=>{const fr=new FileReader();fr.o
 async function llm(prompt,img,json){
  if(isGem()){const parts=[];if(img)parts.push({inline_data:{mime_type:img.type||'image/jpeg',data:await b64of(img)}});parts.push({text:prompt});
   const body={contents:[{role:'user',parts}]};if(json)body.generationConfig={responseMimeType:'application/json'};
-  let r;for(const m of ['gemini-3.5-flash','gemini-flash-latest']){r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':getKey()},body:JSON.stringify(body)});if(r.status!==404)break}
+  let r;for(const m of ['gemini-3.5-flash','gemini-flash-latest']){const ac=new AbortController(),to=setTimeout(()=>ac.abort(),25000);try{r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent',{signal:ac.signal,method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':getKey()},body:JSON.stringify(body)})}catch(x){throw{code:'timeout'}}finally{clearTimeout(to)}if(r.status!==404)break}
   if(!r.ok)throw{status:r.status===400||r.status===403?401:r.status};const d=await r.json();const t=(d.candidates?.[0]?.content?.parts||[]).map(x=>x.text||'').join('');return json?JSON.parse(t.replace(/^```(json)?|```$/g,'').trim()):t}
  if(!client){const {default:Anthropic}=await import('https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.17.0/+esm');client=new Anthropic({apiKey:getKey(),dangerouslyAllowBrowser:true})}
  const content=[];if(img)content.push({type:'image',source:{type:'base64',media_type:img.type||'image/jpeg',data:await b64of(img)}});content.push({type:'text',text:prompt});
  const schema={type:'object',additionalProperties:false,required:['items'],properties:{items:{type:'array',items:{type:'object',additionalProperties:false,required:['n','k','g','f','p','c'],properties:{n:{type:'string'},k:{type:'string',enum:['ח','ב','פ']},g:{type:'number'},f:{type:'number'},p:{type:'number'},c:{type:'number'}}}}}};
  const res=await client.beta.messages.create({model:'claude-opus-5-5',max_tokens:8000,betas:['server-side-fallback-2026-07-01'],fallbacks:'default',output_config:json?{effort:'low',format:{type:'json_schema',schema}}:{effort:'low'},messages:[{role:'user',content}]});
  if(res.stop_reason==='refusal')throw{code:'refusal'};const t=res.content.find(x=>x.type==='text');return json?JSON.parse(t?t.text:'{}'):(t?t.text:'')}
-async function ask(prompt,img){return llm(prompt,img,true)}
+async function ask(prompt,img){return Promise.race([llm(prompt,img,true),new Promise((_,no)=>setTimeout(()=>no({code:'timeout'}),img?45000:30000))])}
 const sm={json:(p,o)=>ask(p,o&&o.images&&o.images[0])};
 function aiOn(){const on=!!getKey();$('sumb').hidden=!on;$('aibox').hidden=false;$('phbox').hidden=false;$('phl').textContent=on?'צלם את הצלחת, ו־'+(isGem()?'Gemini':'Claude')+' יזהה מה יש בה':'צילום ארוחה: לחץ כדי להפעיל';$('ph').disabled=!on;$('kn').textContent=on?'מפתח '+(isGem()?'Gemini':'Claude')+' שמור. הזיהוי פעיל.':'אין מפתח. הזיהוי כבוי.'}
 $('kf').addEventListener('submit',e=>{e.preventDefault();const k=$('apikey').value.replace(/[\s"'`]/g,'');if(k.length<20){$('kn').textContent='המפתח קצר מדי. העתק אותו שוב במלואו מ־AI Studio.';return}try{localStorage.setItem(KK,k)}catch(x){}client=null;$('apikey').value='';aiOn()});
@@ -614,7 +614,7 @@ Split into separate foods. For each, estimate realistic Israeli portion grams if
 Return only JSON: {"items":[{"n":"Hebrew name with amount","k":"ח|ב|פ","g":number,"f":number,"p":number,"c":number}]}`,IMG?{modelTier:'default',images:[IMG]}:{modelTier:'default'});IMG=null;
    const its=(r&&r.items)||[];const m=$('meal').value;its.forEach(x=>{const n=+x.f||0,p=+x.p||0,c=+x.c||0;day(cur).items.push({n:String(x.n||'מזון').slice(0,80),k:['ח','ב','פ'].includes(x.k)?x.k:'פ',q:'הערכה, '+Math.round(+x.g||0)+' גר\'',g:+x.g||0,f:n,p,c,meal:m,tm:TM(),t:Date.now()})});
    if(its.length){saveDay(cur);render();$('aiq').value='';$('ainote').textContent='נוספו '+its.length+' פריטים לפי הערכה. לא נכון? לחץ "בטל" בהודעה למטה, או מחק פריט ביומן של היום.';{const d=day(cur),n=its.length;toast('זוהו ונוספו '+n+' פריטים',()=>{d.items.splice(-n);saveDay(cur);render()})}}else $('ainote').textContent='לא הצלחתי לפרק את התיאור. נסה לפרט יותר.';
-  }catch(e){$('ainote').textContent=e&&e.status===401?'המפתח לא תקין. בדוק אותו בהגדרות.':e&&e.status===429?'יותר מדי בקשות, נסה בעוד דקה.':'ההערכה לא זמינה כרגע. בדוק חיבור לאינטרנט, או הזן מהרשימה.'}
+  }catch(e){const why=e&&e.status===401?'המפתח לא תקין':e&&e.status===429?'עברת את המכסה היומית של Gemini':e&&e.code==='timeout'?'Gemini לא ענה תוך 25 שניות':'אין חיבור ל־Gemini';if(q&&!IMG){localAdd(q);$('ainote').textContent=why+', אז זיהיתי מהרשימה שבאפליקציה. '+$('ainote').textContent}else $('ainote').textContent=why+'. נסה שוב, או הזן מהרשימה.'}
   $('ainote').hidden=false;b.disabled=false;b.textContent='זהה'}}
 
 $('adf').addEventListener('submit',e=>{e.preventDefault();S.adFrom=$('s_adFrom').value||S.adFrom;const n=parseInt($('s_adDays').value);if(n>=0)S.adDays=n;const c=parseFloat($('s_adC').value);if(c>0)S.adC=c;put('meta/settings',S);fillSet();render()});
