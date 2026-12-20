@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>יומן קיטו כשר</title>
-<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#ff5b2e"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1f2a44"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <meta name="claude:search" content="יומן תזונה קטוגנית יומי בעברית: מזינים מה אכלתם לאורך היום ממאגר מזונות כשרים ישראליים, והאפליקציה מחשבת ציון קיטו לפי יחס שומן, חלבון ופחמימות. כוללת מעקב משקל, אלקטרוליטים, היסטוריית ציונים וחיפוש בארכיון מתכוני קיטו ישראליים. עיצוב כתום־קורל חי. דומה לאפליקציות ספירת מאקרו כמו מעקב קלוריות.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fffaf7,#1a1024);--ink:light-dark(#1b1035,#f6eefc);--mut:light-dark(#6b5a6e,#b9a8c4);--band:light-dark(#ff5b2e,#e8492a);--bandink:#1b1035;--fat:#ffb703;--pro:#ff3d7f;--carb:#2f6bff;--line:light-dark(#f0ddd3,#3a2a48);--card:light-dark(#fff1ea,#2a1c36);--bad:light-dark(#d1202b,#ff6b6b)}
+:root{color-scheme:light dark;--bg:light-dark(#f7f4ee,#121a2c);--ink:light-dark(#1f2a44,#eef1f7);--mut:light-dark(#6a7186,#a3abc0);--band:light-dark(#1f2a44,#1a2338);--bandink:#ffffff;--fat:#f2a93b;--pro:#e76f51;--carb:#4a7bd0;--kc:#8a7fd4;--line:light-dark(#e6e0d4,#2c3650);--card:light-dark(#efe9de,#1e2840);--bad:light-dark(#c0392b,#ff7b6b);--done:light-dark(#1f2a44,#f2a93b);--doneink:light-dark(#fff,#121a2c);--rb:light-dark(#1f2a44,#3a4766);--arc:#f2a93b;--track:rgba(255,255,255,.15)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Heebo,system-ui,sans-serif;overflow-x:clip}
@@ -88,9 +88,9 @@ label.f{display:grid;gap:4px;font-size:14px;color:var(--mut)}
 details summary{cursor:pointer;font:700 20px Rubik,sans-serif;min-height:44px;display:flex;align-items:center}
 .status{font-size:13px;opacity:.8}
 .routine{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:8px;margin-bottom:18px}
-.routine button{min-height:56px;background:var(--card);color:var(--ink);border:2px solid var(--band);border-radius:14px;font-weight:700;line-height:1.2;padding:6px 10px}
+.routine button{min-height:56px;background:var(--card);color:var(--ink);border:2px solid var(--rb);border-radius:14px;font-weight:700;line-height:1.2;padding:6px 10px}
 .routine button small{display:block;font-weight:400;font-size:13px;color:var(--mut)}
-.routine button.done{background:var(--band);color:var(--bandink)}.routine button.done small{color:var(--bandink);opacity:.8}
+.routine button.done{background:var(--done);color:var(--doneink);border-color:var(--done)}.routine button.done small{color:var(--doneink);opacity:.8}
 .rs{display:grid;gap:10px;margin-top:14px}
 .rc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;background:var(--card);border-radius:14px;padding:12px 16px;color:inherit;text-decoration:none;border-inline-start:5px solid var(--c)}
 .rc b{font-weight:700}.rc small{color:var(--mut);font-size:14px}.rc span{font-size:13px;color:var(--mut)}
@@ -106,7 +106,7 @@ details summary{cursor:pointer;font:700 20px Rubik,sans-serif;min-height:44px;di
 .it input{width:76px;min-height:36px;padding:0 6px;font-size:16px;text-align:center}
 .meal .cp{min-height:36px;font-size:14px;padding:0 10px;background:transparent;color:var(--mut);border:1px dashed var(--line);margin-top:8px;width:100%}
 .toast{position:fixed;bottom:16px;inset-inline:16px;max-width:480px;margin:0 auto;z-index:30;background:#18210f;color:#fff;border-radius:12px;padding:8px 8px 8px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
-.toast button{background:transparent;color:#ffb703;font-weight:700}
+.toast button{background:transparent;color:#f2a93b;font-weight:700}
 @media(prefers-reduced-motion:no-preference){.mini{transition:transform .25s}}
 @media(prefers-reduced-motion:no-preference){.track i,circle{transition:all .4s}}
 </style>
@@ -322,10 +322,10 @@ function render(){
  $('arc').setAttribute('stroke-dashoffset',326.7*(1-(sc?sc.s:0)/100));
  const fp=sc?Math.round(sc.fp):0,pp=sc?Math.round(sc.pp):0;
  $('bars').innerHTML=
-  bar('פחמימה נטו',t.c,T.c*1.5,t.c>T.c?'#d1202b':'#2f6bff',66.7,r1(t.c)+' / '+T.c+' גר\'')+
-  bar('שומן מהקלוריות',fp,100,'#ffb703',S.fat,fp+'% (יעד '+S.fat+'%) · '+Math.round(t.f)+' גר\'')+
-  bar('חלבון מהקלוריות',pp,100,'#ff3d7f',S.pro,pp+'% (יעד '+S.pro+'%) · '+Math.round(t.p)+' / '+T.p+' גר\'')+
-  bar('קלוריות',t.k,T.k*1.25,t.k>T.k?'#d1202b':'#7b61ff',80,Math.round(t.k)+' / '+T.k)+
+  bar('פחמימה נטו',t.c,T.c*1.5,t.c>T.c?'var(--bad)':'var(--carb)',66.7,r1(t.c)+' / '+T.c+' גר\'')+
+  bar('שומן מהקלוריות',fp,100,'var(--fat)',S.fat,fp+'% (יעד '+S.fat+'%) · '+Math.round(t.f)+' גר\'')+
+  bar('חלבון מהקלוריות',pp,100,'var(--pro)',S.pro,pp+'% (יעד '+S.pro+'%) · '+Math.round(t.p)+' / '+T.p+' גר\'')+
+  bar('קלוריות',t.k,T.k*1.25,t.k>T.k?'var(--bad)':'var(--kc)',80,Math.round(t.k)+' / '+T.k)+
   `<div class="verdict">${esc(verdict(t,sc))}</div>`;
  $('meals').innerHTML=MEALS.map(m=>{const its=d.items.map((x,i)=>[x,i]).filter(([x])=>x.meal===m),mt=tot(its.map(a=>a[0]));
   const ks=new Set(its.map(([x])=>x.k));
@@ -350,7 +350,7 @@ function drawW(){const sv=$('wchart'),w=sv.clientWidth||600,h=200,p=28,T=trend()
  if(T.length<1){sv.innerHTML=`<text x="${w/2}" y="${h/2}" text-anchor="middle" fill="currentColor" opacity=".6" font-size="15">הזן משקל כדי לראות גרף</text>`;return}
  const all_=T.flatMap(x=>[x.kg,x.t]),lo=Math.min(S.goal,...all_)-1,hi=Math.max(...all_)+1,n=Math.max(1,T.length-1),X=i=>w-p-(i/n)*(w-2*p),Y=v=>p/2+(hi-v)/(hi-lo)*(h-p*1.5);
  const path=T.map((x,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(x.t).toFixed(1)).join(''),L=T[T.length-1];
- sv.innerHTML=`<line x1="${p}" x2="${w-p}" y1="${Y(S.goal)}" y2="${Y(S.goal)}" stroke="#ff3d7f" stroke-dasharray="6 5" stroke-width="2"/><text x="${p}" y="${Y(S.goal)-6}" fill="currentColor" font-size="13">יעד ${S.goal}</text>${T.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x.kg)}" r="3" fill="currentColor" opacity=".3"/>`).join('')}<path d="${path}" fill="none" stroke="var(--band)" stroke-width="3.5"/><text x="${X(T.length-1)}" y="${Y(L.t)-10}" text-anchor="middle" fill="currentColor" font-size="13" font-weight="700">${r1(L.t)}</text>`}
+ sv.innerHTML=`<line x1="${p}" x2="${w-p}" y1="${Y(S.goal)}" y2="${Y(S.goal)}" stroke="#f2a93b" stroke-dasharray="6 5" stroke-width="2"/><text x="${p}" y="${Y(S.goal)-6}" fill="currentColor" font-size="13">יעד ${S.goal}</text>${T.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x.kg)}" r="3" fill="currentColor" opacity=".3"/>`).join('')}<path d="${path}" fill="none" stroke="var(--band)" stroke-width="3.5"/><text x="${X(T.length-1)}" y="${Y(L.t)-10}" text-anchor="middle" fill="currentColor" font-size="13" font-weight="700">${r1(L.t)}</text>`}
 function renderH(){let st=0;{const d=new Date();if(!(days[ds(d)]||{items:[]}).items.length)d.setDate(d.getDate()-1);for(;;){const sc=score(tot((days[ds(d)]||{items:[]}).items));if(!sc||sc.s<80){if(skipDay(d)){d.setDate(d.getDate()-1);continue}break}st++;d.setDate(d.getDate()-1)}}
  $('streak').textContent=st?`רצף: ${st} ימים ברציפות עם ציון 80 ומעלה (שבת או יום צום בלי הזנה לא שוברים את הרצף).`:'ימים עם ציון 80 ומעלה נספרים כאן ברצף.';
 const out=[],base=parse(cur);for(let i=13;i>=0;i--){const d=new Date(base);d.setDate(d.getDate()-i);const k=ds(d),sc=score(tot((days[k]||{items:[]}).items));out.push(`<div class="${k===cur?'today':''}" title="${k}"><span>${sc?sc.s:FASTS[k]?'צום':''}</span><i style="height:${sc?sc.s:0}%"></i><span>${d.getDate()}/${d.getMonth()+1}</span></div>`)}
@@ -432,14 +432,14 @@ $('cf').addEventListener('submit',e=>{e.preventDefault();const v=i=>parseFloat($
 $('clist').addEventListener('click',e=>{const b=e.target.closest('[data-cdel]');if(!b)return;C.splice(+b.dataset.cdel,1);put('meta/foods',{list:C});fillSet()});
 new ResizeObserver(drawW).observe($('wchart'));
 // recipe archive
-const AU={'עודד טלמור':'#ff5b2e','עדינה בכר':'#ff3d7f','חנן אביסף':'#2f6bff'};
+const AU={'עודד טלמור':'#f2a93b','עדינה בכר':'#e76f51','חנן אביסף':'#4a7bd0'};
 let AR=[],af='';
 const norm=x=>String(x).replace(/["'׳״־\-–,.]/g,' ').replace(/\s+/g,' ').trim();
 function rsearch(){const q=norm($('rq').value),ws=q?q.split(' '):[];
  let r=AR.filter(x=>(!af||x.a===af)&&ws.every(w=>norm(x.t+' '+x.c+' '+x.a+' '+x.k).includes(w)));
  const n=r.length;if(!q&&!af)r=r.filter(x=>x.k==='מתכון').sort(()=>Math.random()-.5);
  $('rs').innerHTML=(q||af?`<p class="note">${n} תוצאות</p>`:'<p class="note">כמה רעיונות להיום:</p>')+r.slice(0,q||af?40:6).map(x=>`<a class="rc" style="--c:${AU[x.a]||'#888'}" href="${/^https:\/\//.test(x.u)?esc(x.u):'#'}" target="_blank" rel="noopener"><b>${esc(x.t)}</b><span>${esc(x.k)}</span><small>${esc(x.a)} · ${esc(x.c)}</small><span>פתח ←</span></a>`).join('')}
-$('af').innerHTML=['',...Object.keys(AU)].map(a=>`<button type="button" data-a="${a}" style="--c:${AU[a]||'#1b1035'}" aria-pressed="${a===af}">${a||'כולם'}</button>`).join('');
+$('af').innerHTML=['',...Object.keys(AU)].map(a=>`<button type="button" data-a="${a}" style="--c:${AU[a]||'#1f2a44'}" aria-pressed="${a===af}">${a||'כולם'}</button>`).join('');
 $('af').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;af=b.dataset.a;$('af').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.a===af));rsearch()});
 $('rq').addEventListener('input',rsearch);
 fetch('archive.json').then(r=>r.json()).then(d=>{AR=d.items||[];$('rupd').textContent='עודכן: '+(d.updated||'').split('-').reverse().join('.');rsearch()}).catch(()=>{$('rs').innerHTML='<p class="note">הארכיון לא נטען.</p>'});
@@ -449,7 +449,7 @@ ready=true;
 $('bk').onclick=async()=>{const t=JSON.stringify({days,S,W,C});$('bkt').value=t;try{await navigator.clipboard.writeText(t);$('bkn').textContent='הגיבוי הועתק.'}catch(e){$('bkn').textContent='סמן את הטקסט והעתק ידנית.'}};
 $('rsbtn').onclick=()=>{try{const o=JSON.parse($('bkt').value);if(!o.days)throw 0;days=o.days;S={...DEF,...o.S};W=o.W||[];C=o.C||[];lsSave();fillSet();render();$('bkn').textContent='שוחזר.'}catch(e){$('bkn').textContent='הטקסט אינו גיבוי תקין.'}};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-const APP_VER='1.2';$('ver').textContent='גרסה '+APP_VER;
+const APP_VER='1.3';$('ver').textContent='גרסה '+APP_VER;
 $('upd').onclick=async()=>{const b=$('upd');b.disabled=true;b.textContent='בודק…';
  try{const v=(await (await fetch('version.json?'+Date.now(),{cache:'no-store'})).json()).v;
   if(v===APP_VER){b.textContent='זו הגרסה האחרונה';setTimeout(()=>{b.disabled=false;b.textContent='בדוק עדכון'},2500);return}
