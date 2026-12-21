@@ -560,7 +560,7 @@ ready=true;
 $('bk').onclick=async()=>{const t=JSON.stringify({days,S,W,C});$('bkt').value=t;try{await navigator.clipboard.writeText(t);$('bkn').textContent='הגיבוי הועתק.'}catch(e){$('bkn').textContent='סמן את הטקסט והעתק ידנית.'}};
 $('rsbtn').onclick=()=>{try{const o=JSON.parse($('bkt').value);if(!o.days)throw 0;days=o.days;S={...DEF,...o.S};W=o.W||[];C=o.C||[];lsSave();fillSet();render();$('bkn').textContent='שוחזר.'}catch(e){$('bkn').textContent='הטקסט אינו גיבוי תקין.'}};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-const APP_VER='2.3';$('ver').textContent='גרסה '+APP_VER;
+const APP_VER='2.4';$('ver').textContent='גרסה '+APP_VER;
 $('upd').onclick=async()=>{const b=$('upd');b.disabled=true;b.textContent='בודק…';
  try{const v=(await (await fetch('version.json?'+Date.now(),{cache:'no-store'})).json()).v;
   if(v===APP_VER){b.textContent='זו הגרסה האחרונה';setTimeout(()=>{b.disabled=false;b.textContent='בדוק עדכון'},2500);return}
@@ -593,14 +593,19 @@ async function b64of(img){return new Promise(ok=>{const fr=new FileReader();fr.o
 async function llm(prompt,img,json){
  if(isGem()){const parts=[];if(img)parts.push({inline_data:{mime_type:img.type||'image/jpeg',data:await b64of(img)}});parts.push({text:prompt});
   const body={contents:[{role:'user',parts}]};if(json)body.generationConfig={responseMimeType:'application/json'};
-  let r;for(const m of ['gemini-3.5-flash','gemini-flash-latest']){const ac=new AbortController(),to=setTimeout(()=>ac.abort(),img?60000:25000);try{r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent',{signal:ac.signal,method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':getKey()},body:JSON.stringify(body)})}catch(x){throw{code:'timeout'}}finally{clearTimeout(to)}if(r.status!==404)break}
+  let r;const end=Date.now()+(img?75000:35000),sl=ms=>new Promise(o=>setTimeout(o,ms));
+  outer:for(const m of ['gemini-3.5-flash','gemini-flash-latest','gemini-flash-lite-latest']){for(let a=0;a<3;a++){const left=end-Date.now();if(left<3000)break outer;const ac=new AbortController(),to=setTimeout(()=>ac.abort(),Math.min(left,img?50000:20000));
+   try{r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent',{signal:ac.signal,method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':getKey()},body:JSON.stringify(body)})}catch(x){r=null}finally{clearTimeout(to)}
+   if(r&&r.ok)break outer;if(r&&(r.status===404||r.status===400&&a===0&&m!=='gemini-flash-lite-latest'))continue outer;if(r&&(r.status===401||r.status===403))break outer;
+   const btn=$('aibtn');if(btn&&btn.disabled)btn.textContent='Gemini עמוס, מנסה שוב…';await sl(1500*(a+1))}}
+  if(!r)throw{code:'timeout'};
   if(!r.ok){let det='';try{det=(await r.json()).error?.message||''}catch(x){}throw{status:r.status===403?401:r.status,det}}const d=await r.json();const t=(d.candidates?.[0]?.content?.parts||[]).map(x=>x.text||'').join('');if(!json)return t;const tt=t.trim().replace(/^```(?:json)?\s*/,'').replace(/\s*```$/,'');try{return JSON.parse(tt)}catch(x){const m=tt.match(/\{[\s\S]*\}/);if(m)return JSON.parse(m[0]);throw{code:'badjson'}}}
  if(!client){const {default:Anthropic}=await import('https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.17.0/+esm');client=new Anthropic({apiKey:getKey(),dangerouslyAllowBrowser:true})}
  const content=[];if(img)content.push({type:'image',source:{type:'base64',media_type:img.type||'image/jpeg',data:await b64of(img)}});content.push({type:'text',text:prompt});
  const schema={type:'object',additionalProperties:false,required:['items'],properties:{items:{type:'array',items:{type:'object',additionalProperties:false,required:['n','k','g','f','p','c'],properties:{i:{type:'integer'},n:{type:'string'},k:{type:'string',enum:['ח','ב','פ']},g:{type:'number'},f:{type:'number'},p:{type:'number'},c:{type:'number'}}}}}};
  const res=await client.beta.messages.create({model:'claude-opus-5-5',max_tokens:8000,betas:['server-side-fallback-2026-07-01'],fallbacks:'default',output_config:json?{effort:'low',format:{type:'json_schema',schema}}:{effort:'low'},messages:[{role:'user',content}]});
  if(res.stop_reason==='refusal')throw{code:'refusal'};const t=res.content.find(x=>x.type==='text');return json?JSON.parse(t?t.text:'{}'):(t?t.text:'')}
-async function ask(prompt,img){return Promise.race([llm(prompt,img,true),new Promise((_,no)=>setTimeout(()=>no({code:'timeout'}),img?65000:30000))])}
+async function ask(prompt,img){return Promise.race([llm(prompt,img,true),new Promise((_,no)=>setTimeout(()=>no({code:'timeout'}),img?85000:45000))])}
 const sm={json:(p,o)=>ask(p,o&&o.images&&o.images[0])};
 function aiOn(){const on=!!getKey();$('sumb').hidden=!on;$('aibox').hidden=false;$('phbox').hidden=false;$('phl').textContent=on?'צלם את הצלחת, ו־'+(isGem()?'Gemini':'Claude')+' יזהה מה יש בה':'צילום ארוחה: לחץ כדי להפעיל';$('ph').disabled=!on;$('kn').textContent=on?'מפתח '+(isGem()?'Gemini':'Claude')+' שמור. הזיהוי פעיל.':'אין מפתח. הזיהוי כבוי.'}
 $('kf').addEventListener('submit',e=>{e.preventDefault();const k=$('apikey').value.replace(/[\s"'`]/g,'');if(k.length<20){$('kn').textContent='המפתח קצר מדי. העתק אותו שוב במלואו מ־AI Studio.';return}try{localStorage.setItem(KK,k)}catch(x){}client=null;$('apikey').value='';aiOn()});
@@ -632,7 +637,7 @@ Return only JSON: {"items":[{"n":"…","k":"ח|ב|פ","g":number,"f":number,"p":
    if(fix){if(!its.length&&d.items.length)throw{code:'empty'};const old=d.items.slice();d.items=its.map(x=>{const o=old[+x.i]||{};return{...o,...clean(x),meal:o.meal||$('meal').value,tm:o.tm!=null?o.tm:TM(),t:o.t||Date.now()}});saveDay(cur);render();$('aiq').value='';$('ainote').textContent='התיקון בוצע. היומן עודכן.';toast('התיקון בוצע',()=>{d.items=old;saveDay(cur);render()})}
    else if(its.length){const m=$('meal').value;its.forEach(x=>d.items.push({...clean(x),meal:m,tm:TM(),t:Date.now()}));saveDay(cur);render();$('aiq').value='';$('ainote').textContent='נוספו: '+its.map(x=>x.n).join(' · ')+'. משהו לא מדויק? כתוב למשל "תתקן: הגבינה 50 גרם".';{const n=its.length;toast('נוספו '+n+' פריטים',()=>{d.items.splice(-n);saveDay(cur);render()})}}
    else $('ainote').textContent='לא הצלחתי להבין את התיאור. נסה לפרט קצת יותר.';
-  }catch(e){const why=e&&e.status===401?'המפתח לא תקין':e&&e.status===429?'עברת את המכסה של Gemini':e&&e.code==='timeout'?'Gemini לא ענה בזמן':e&&e.code==='badjson'?'Gemini החזיר תשובה לא תקינה':e&&e.status?'שגיאה מ־Gemini ('+e.status+(e.det?': '+String(e.det).slice(0,80):'')+')':'אין חיבור ל־Gemini';$('ainote').classList.add('err');if(q&&!/^(תתקן|תקן|תיקון|לתקן)/.test(q)){clearImg();localAdd(q);$('ainote').textContent=why+', אז הוספתי לפי הטקסט מהרשימה שבאפליקציה. '+$('ainote').textContent}else $('ainote').textContent=why+'. התמונה נשארה, אפשר ללחוץ שוב או להוסיף הסבר בטקסט.'}
+  }catch(e){const why=e&&e.status===401?'המפתח לא תקין':e&&e.status===429?'עברת את המכסה של Gemini להיום':e&&(e.status===503||e.status===500)?'Gemini עמוס כרגע גם אחרי כמה ניסיונות':e&&e.code==='timeout'?'Gemini לא ענה בזמן':e&&e.code==='badjson'?'Gemini החזיר תשובה לא תקינה':e&&e.status?'Gemini החזיר שגיאה (קוד '+e.status+')':'אין חיבור ל־Gemini';$('ainote').classList.add('err');if(q&&!/^(תתקן|תקן|תיקון|לתקן)/.test(q)){clearImg();localAdd(q);$('ainote').textContent=why+', אז הוספתי לפי הטקסט מהרשימה שבאפליקציה. '+$('ainote').textContent}else $('ainote').textContent=why+'. התמונה נשארה, אפשר ללחוץ שוב או להוסיף הסבר בטקסט.'}
   $('ainote').hidden=false;b.disabled=false;b.textContent='הוסף ליומן'}}
 
 $('adf').addEventListener('submit',e=>{e.preventDefault();S.adFrom=$('s_adFrom').value||S.adFrom;const n=parseInt($('s_adDays').value);if(n>=0)S.adDays=n;const c=parseFloat($('s_adC').value);if(c>0)S.adC=c;put('meta/settings',S);fillSet();render()});
