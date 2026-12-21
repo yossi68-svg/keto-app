@@ -66,7 +66,7 @@ label.f{display:grid;gap:4px;font-size:14px;color:var(--mut)}
 .photo:focus-within{outline:3px solid var(--carb)}
 .imgp{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:14px}.imgp img{width:56px;height:56px;object-fit:cover;border-radius:10px}.imgp span{flex:1}
 #aiq{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;font-size:17px;background:var(--bg);color:var(--ink);resize:vertical}
-#aibox{margin:0 0 14px}
+#aibox{margin:0 0 14px}.ainote{margin:10px 0 0;padding:10px 14px;border-radius:12px;background:var(--card);border-inline-start:5px solid var(--fat);font-size:15px}.ainote.err{border-color:var(--bad)}
 .ai{margin:0 0 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
 .meals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
 .meal{background:var(--card);border-radius:14px;padding:14px}
@@ -173,6 +173,7 @@ details summary{cursor:pointer;font:700 20px Rubik,sans-serif;min-height:44px;di
    <textarea id="aiq" rows="3" placeholder="כתוב מה אכלת, למשל: 17:30 שקשוקה עם 2 ביצים וקצת בולגרית, סלמון וסלט ירוק. לתיקון: תתקן: הגבינה 50 גרם"></textarea>
    <div id="imgp" class="imgp" hidden><img id="imgpi" alt="התמונה שצירפת"><span>תמונה מצורפת. אפשר להוסיף הסבר בתיבה.</span><button type="button" class="ghost" id="imgx">הסר</button></div>
    <div class="row" style="margin-top:8px;align-items:end"><label class="f" style="flex:0 0 130px">שעה<input id="tm" type="time"></label><button id="aibtn" type="button" style="flex:1;min-height:52px;font-size:18px">הוסף ליומן</button></div>
+   <p class="ainote" id="ainote" role="status" hidden></p>
   </div>
   <div class="routine" id="routine"></div>
   <form class="add" id="addf" autocomplete="off" hidden>
@@ -192,7 +193,6 @@ details summary{cursor:pointer;font:700 20px Rubik,sans-serif;min-height:44px;di
   <p class="note" id="bcnote"></p>
   <div class="chips" id="chips"></div>
    <form class="set" id="qa"><label class="f" style="grid-column:1/-1">מה זה<input id="qa_n" placeholder="למשל: סלט במסעדה"></label><label class="f">שומן (גר')<input id="qa_f" type="number" inputmode="decimal" step="any"></label><label class="f">חלבון (גר')<input id="qa_p" type="number" inputmode="decimal" step="any"></label><label class="f">פחמימה נטו (גר')<input id="qa_c" type="number" inputmode="decimal" step="any"></label><button type="submit" style="align-self:end">הוסף</button></form></details>
-  <p class="note" id="ainote" hidden></p>
  </section>
  <section id="recipes">
   <h2>מתכונים וטיפים</h2>
@@ -324,7 +324,7 @@ details summary{cursor:pointer;font:700 20px Rubik,sans-serif;min-height:44px;di
 {
 // food db: name, kashrut (ח/ב/פ), fat, protein, net carbs per 100g, unit name, unit grams
 const F=[
-['ביצה','פ',10,12.6,0.7,'ביצה',55],['גרעיני רימון','פ',1.2,1.7,14.7,'כף',15],['ירקות (סלט או מאודים)','פ',0.3,1.5,3.5,'מנה',150],['חביתה/ביצה מטוגנת (בשמן)','פ',15,13.6,0.8,'ביצה',60],
+['ביצה','פ',10,12.6,0.7,'ביצה',55],['גרעיני רימון','פ',1.2,1.7,14.7,'כף',15],['סטייק בקר','ב',15,26,0,'סטייק',200],['שניצל עוף (מטוגן)','ב',13,18,9,'שניצל',120],['קבב','ב',20,17,2,'קבב',60],['ירקות (סלט או מאודים)','פ',0.3,1.5,3.5,'מנה',150],['חביתה/ביצה מטוגנת (בשמן)','פ',15,13.6,0.8,'ביצה',60],
 ['גבינה צהובה 28%','ח',28,25,0.5,'פרוסה',20],['גבינה צהובה 22%','ח',22,27,0.5,'פרוסה',20],['גבינה בולגרית 24%','ח',24,15,1.5,'כף',30],['פטה כבשים 24%','ח',24,15,1,'קוביה',30],['גבינה לבנה 9%','ח',9,8,3.5,'כף',25],['גבינה לבנה 5%','ח',5,9,4,'כף',25],['קוטג\' 5%','ח',5,11,1.5,'כף',25],['לבנה 9%','ח',9,6,4,'כף',25],['גבינת שמנת','ח',30,6,4,'כף',20],['מוצרלה','ח',20,22,2,'פרוסה',25],['פרמזן','ח',29,35,3,'כף מגוררת',6],['גבינת עיזים רכה','ח',21,18,1,'פרוסה',30],['מסקרפונה','ח',40,4.5,3,'כף',20],['שמנת מתוקה 38%','ח',38,2,3,'כף',15],['שמנת חמוצה 27%','ח',27,2.5,3.5,'כף',20],['שמנת לבישול 15%','ח',15,2.5,4,'כף',15],['חמאה','ח',82,0.7,0.6,'כפית',5],['שמנת מתוקה 42%','ח',42,2,3,'כף',15],['שמן MCT','פ',100,0,0,'כף',14],['יוגורט יווני 10%','ח',10,5,4,'גביע',150],['חלב 3%','ח',3,3.3,4.8,'כוס',240],
 ['חזה עוף צלוי','ב',3.6,31,0,'מנה',150],['פרגית צלויה','ב',10.9,26,0,'מנה',150],['שוק עוף עם עור','ב',13,27,0,'שוק',110],['כנפיים צלויות','ב',19,27,0,'כנף',35],['כבד עוף מטוגן','ב',8,24,1,'מנה',100],['בקר טחון 20% מבושל','ב',15,26,0,'מנה',120],['המבורגר בקר (בלי לחמנייה)','ב',20,25,0,'קציצה',150],['אנטריקוט צלוי','ב',22,24,0,'סטייק',250],['אסאדו/צלעות','ב',30,20,0,'מנה',200],['צלע כבש','ב',25,25,0,'צלע',80],['שווארמה הודו (בלי פיתה)','ב',12,25,1,'מנה',200],['נקניקיות (מעובד)','ב',25,12,2,'נקניקייה',50],['פסטרמה הודו','ב',2,18,3,'פרוסה',10],['מרק עוף (נוזל)','ב',1.5,1.5,0.5,'קערה',300],['שומן עוף (שמאלץ)','ב',99.8,0,0,'כף',13],
 ['סלמון צלוי','פ',12,22,0,'נתח',150],['טונה בשמן (מסוננת)','פ',8,26,0,'קופסה',110],['טונה במים','פ',1,26,0,'קופסה',110],['סרדינים בשמן','פ',11,25,0,'קופסה',90],['מקרל','פ',18,20,0,'נתח',120],['דניס/לברק צלוי','פ',5,24,0,'דג',200],['אמנון','פ',2.7,26,0,'פילה',150],
@@ -560,7 +560,7 @@ ready=true;
 $('bk').onclick=async()=>{const t=JSON.stringify({days,S,W,C});$('bkt').value=t;try{await navigator.clipboard.writeText(t);$('bkn').textContent='הגיבוי הועתק.'}catch(e){$('bkn').textContent='סמן את הטקסט והעתק ידנית.'}};
 $('rsbtn').onclick=()=>{try{const o=JSON.parse($('bkt').value);if(!o.days)throw 0;days=o.days;S={...DEF,...o.S};W=o.W||[];C=o.C||[];lsSave();fillSet();render();$('bkn').textContent='שוחזר.'}catch(e){$('bkn').textContent='הטקסט אינו גיבוי תקין.'}};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-const APP_VER='2.2';$('ver').textContent='גרסה '+APP_VER;
+const APP_VER='2.3';$('ver').textContent='גרסה '+APP_VER;
 $('upd').onclick=async()=>{const b=$('upd');b.disabled=true;b.textContent='בודק…';
  try{const v=(await (await fetch('version.json?'+Date.now(),{cache:'no-store'})).json()).v;
   if(v===APP_VER){b.textContent='זו הגרסה האחרונה';setTimeout(()=>{b.disabled=false;b.textContent='בדוק עדכון'},2500);return}
@@ -593,14 +593,14 @@ async function b64of(img){return new Promise(ok=>{const fr=new FileReader();fr.o
 async function llm(prompt,img,json){
  if(isGem()){const parts=[];if(img)parts.push({inline_data:{mime_type:img.type||'image/jpeg',data:await b64of(img)}});parts.push({text:prompt});
   const body={contents:[{role:'user',parts}]};if(json)body.generationConfig={responseMimeType:'application/json'};
-  let r;for(const m of ['gemini-3.5-flash','gemini-flash-latest']){const ac=new AbortController(),to=setTimeout(()=>ac.abort(),25000);try{r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent',{signal:ac.signal,method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':getKey()},body:JSON.stringify(body)})}catch(x){throw{code:'timeout'}}finally{clearTimeout(to)}if(r.status!==404)break}
-  if(!r.ok)throw{status:r.status===400||r.status===403?401:r.status};const d=await r.json();const t=(d.candidates?.[0]?.content?.parts||[]).map(x=>x.text||'').join('');return json?JSON.parse(t.replace(/^```(json)?|```$/g,'').trim()):t}
+  let r;for(const m of ['gemini-3.5-flash','gemini-flash-latest']){const ac=new AbortController(),to=setTimeout(()=>ac.abort(),img?60000:25000);try{r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent',{signal:ac.signal,method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':getKey()},body:JSON.stringify(body)})}catch(x){throw{code:'timeout'}}finally{clearTimeout(to)}if(r.status!==404)break}
+  if(!r.ok){let det='';try{det=(await r.json()).error?.message||''}catch(x){}throw{status:r.status===403?401:r.status,det}}const d=await r.json();const t=(d.candidates?.[0]?.content?.parts||[]).map(x=>x.text||'').join('');if(!json)return t;const tt=t.trim().replace(/^```(?:json)?\s*/,'').replace(/\s*```$/,'');try{return JSON.parse(tt)}catch(x){const m=tt.match(/\{[\s\S]*\}/);if(m)return JSON.parse(m[0]);throw{code:'badjson'}}}
  if(!client){const {default:Anthropic}=await import('https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.17.0/+esm');client=new Anthropic({apiKey:getKey(),dangerouslyAllowBrowser:true})}
  const content=[];if(img)content.push({type:'image',source:{type:'base64',media_type:img.type||'image/jpeg',data:await b64of(img)}});content.push({type:'text',text:prompt});
  const schema={type:'object',additionalProperties:false,required:['items'],properties:{items:{type:'array',items:{type:'object',additionalProperties:false,required:['n','k','g','f','p','c'],properties:{i:{type:'integer'},n:{type:'string'},k:{type:'string',enum:['ח','ב','פ']},g:{type:'number'},f:{type:'number'},p:{type:'number'},c:{type:'number'}}}}}};
  const res=await client.beta.messages.create({model:'claude-opus-5-5',max_tokens:8000,betas:['server-side-fallback-2026-07-01'],fallbacks:'default',output_config:json?{effort:'low',format:{type:'json_schema',schema}}:{effort:'low'},messages:[{role:'user',content}]});
  if(res.stop_reason==='refusal')throw{code:'refusal'};const t=res.content.find(x=>x.type==='text');return json?JSON.parse(t?t.text:'{}'):(t?t.text:'')}
-async function ask(prompt,img){return Promise.race([llm(prompt,img,true),new Promise((_,no)=>setTimeout(()=>no({code:'timeout'}),img?45000:30000))])}
+async function ask(prompt,img){return Promise.race([llm(prompt,img,true),new Promise((_,no)=>setTimeout(()=>no({code:'timeout'}),img?65000:30000))])}
 const sm={json:(p,o)=>ask(p,o&&o.images&&o.images[0])};
 function aiOn(){const on=!!getKey();$('sumb').hidden=!on;$('aibox').hidden=false;$('phbox').hidden=false;$('phl').textContent=on?'צלם את הצלחת, ו־'+(isGem()?'Gemini':'Claude')+' יזהה מה יש בה':'צילום ארוחה: לחץ כדי להפעיל';$('ph').disabled=!on;$('kn').textContent=on?'מפתח '+(isGem()?'Gemini':'Claude')+' שמור. הזיהוי פעיל.':'אין מפתח. הזיהוי כבוי.'}
 $('kf').addEventListener('submit',e=>{e.preventDefault();const k=$('apikey').value.replace(/[\s"'`]/g,'');if(k.length<20){$('kn').textContent='המפתח קצר מדי. העתק אותו שוב במלואו מ־AI Studio.';return}try{localStorage.setItem(KK,k)}catch(x){}client=null;$('apikey').value='';aiOn()});
@@ -614,7 +614,7 @@ $('sumb').onclick=async()=>{const b=$('sumb'),o=$('sumt'),d=day(cur),t=tot(d.ite
  catch(e){o.textContent=e&&e.status===401?'המפתח לא תקין.':'הסיכום לא זמין כרגע.';o.hidden=false}
  b.disabled=false;b.textContent='סיכום היום והמלצות'};
 {
- $('aibtn').onclick=async()=>{if(!getKey()&&!IMG){if(/^(תתקן|תקן|תיקון|לתקן)/.test($('aiq').value.trim())){$('ainote').hidden=false;$('ainote').textContent='תיקון בטקסט עובד עם מפתח Gemini. בלי מפתח אפשר למחוק פריט ולכתוב אותו מחדש.';return}localAdd($('aiq').value);return}const _tt=takeTime($('aiq').value.trim());if(_tt.tm){$('tm').value=_tt.tm;$('tm').dataset.touched=1;$('meal').value=mealOf(_tt.tm)}const q=_tt.q;if(!q&&!IMG)return;const b=$('aibtn');b.disabled=true;b.textContent='מחשב…';$('ainote').hidden=true;
+ $('aibtn').onclick=async()=>{if(!getKey()&&!IMG){if(/^(תתקן|תקן|תיקון|לתקן)/.test($('aiq').value.trim())){$('ainote').hidden=false;$('ainote').textContent='תיקון בטקסט עובד עם מפתח Gemini. בלי מפתח אפשר למחוק פריט ולכתוב אותו מחדש.';return}localAdd($('aiq').value);return}const _tt=takeTime($('aiq').value.trim());if(_tt.tm){$('tm').value=_tt.tm;$('tm').dataset.touched=1;$('meal').value=mealOf(_tt.tm)}const q=_tt.q;if(!q&&!IMG)return;const b=$('aibtn');b.disabled=true;b.textContent=IMG?'מזהה את התמונה… (עד דקה)':'מחשב…';$('ainote').hidden=true;$('ainote').classList.remove('err');
   try{const fix=/^(תתקן|תקן|תיקון|לתקן)[:\s]/.test(q),d=day(cur),img=IMG;const qq=q.replace(/^(תתקן|תקן|תיקון|לתקן)[:\s]*/,'').replace(/"""/g,'');
    const RULES=`Rules: list each distinct food actually eaten. A composite dish is ONE item that already includes its base ingredients (e.g. shakshuka = tomato sauce + the eggs cooked in it); things eaten alongside or added on top (cheese, bread, salad) are separate items. Never count the same ingredient twice. Use any amounts the user gives; otherwise assume a typical Israeli home portion, or judge size from the photo. Macros are FOR THAT PORTION: fat g, protein g, net carbs g (carbs minus fiber). n = short Hebrew name with the amount, e.g. "גרעיני רימון, 3 כפות". k = kashrut: "ח" dairy, "ב" meat, "פ" parve. g = grams.`;
    let prompt,opts={modelTier:'default'};
@@ -632,7 +632,7 @@ Return only JSON: {"items":[{"n":"…","k":"ח|ב|פ","g":number,"f":number,"p":
    if(fix){if(!its.length&&d.items.length)throw{code:'empty'};const old=d.items.slice();d.items=its.map(x=>{const o=old[+x.i]||{};return{...o,...clean(x),meal:o.meal||$('meal').value,tm:o.tm!=null?o.tm:TM(),t:o.t||Date.now()}});saveDay(cur);render();$('aiq').value='';$('ainote').textContent='התיקון בוצע. היומן עודכן.';toast('התיקון בוצע',()=>{d.items=old;saveDay(cur);render()})}
    else if(its.length){const m=$('meal').value;its.forEach(x=>d.items.push({...clean(x),meal:m,tm:TM(),t:Date.now()}));saveDay(cur);render();$('aiq').value='';$('ainote').textContent='נוספו: '+its.map(x=>x.n).join(' · ')+'. משהו לא מדויק? כתוב למשל "תתקן: הגבינה 50 גרם".';{const n=its.length;toast('נוספו '+n+' פריטים',()=>{d.items.splice(-n);saveDay(cur);render()})}}
    else $('ainote').textContent='לא הצלחתי להבין את התיאור. נסה לפרט קצת יותר.';
-  }catch(e){const why=e&&e.status===401?'המפתח לא תקין':e&&e.status===429?'עברת את המכסה היומית של Gemini':e&&e.code==='timeout'?'Gemini לא ענה תוך 25 שניות':'אין חיבור ל־Gemini';if(q&&!IMG&&!/^(תתקן|תקן|תיקון|לתקן)/.test(q)){localAdd(q);$('ainote').textContent=why+', אז זיהיתי מהרשימה שבאפליקציה. '+$('ainote').textContent}else $('ainote').textContent=why+'. נסה שוב, או הזן מהרשימה.'}
+  }catch(e){const why=e&&e.status===401?'המפתח לא תקין':e&&e.status===429?'עברת את המכסה של Gemini':e&&e.code==='timeout'?'Gemini לא ענה בזמן':e&&e.code==='badjson'?'Gemini החזיר תשובה לא תקינה':e&&e.status?'שגיאה מ־Gemini ('+e.status+(e.det?': '+String(e.det).slice(0,80):'')+')':'אין חיבור ל־Gemini';$('ainote').classList.add('err');if(q&&!/^(תתקן|תקן|תיקון|לתקן)/.test(q)){clearImg();localAdd(q);$('ainote').textContent=why+', אז הוספתי לפי הטקסט מהרשימה שבאפליקציה. '+$('ainote').textContent}else $('ainote').textContent=why+'. התמונה נשארה, אפשר ללחוץ שוב או להוסיף הסבר בטקסט.'}
   $('ainote').hidden=false;b.disabled=false;b.textContent='הוסף ליומן'}}
 
 $('adf').addEventListener('submit',e=>{e.preventDefault();S.adFrom=$('s_adFrom').value||S.adFrom;const n=parseInt($('s_adDays').value);if(n>=0)S.adDays=n;const c=parseFloat($('s_adC').value);if(c>0)S.adC=c;put('meta/settings',S);fillSet();render()});
