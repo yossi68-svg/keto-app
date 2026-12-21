@@ -61,6 +61,8 @@ label.f{display:grid;gap:4px;font-size:14px;color:var(--mut)}
 .k-ח{color:var(--carb)}.k-ב{color:var(--pro)}.k-פ{color:var(--mut)}
 .prev{font-size:14px;color:var(--mut);margin-top:8px;min-height:1.5em}
 [hidden]{display:none!important}
+#critL{position:fixed;inset:0;pointer-events:none;z-index:9999;overflow:hidden}.crit{position:absolute;display:flex;flex-direction:column;align-items:center}.crit .ce{font-size:58px;line-height:1;display:inline-block;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))}.crit .cb{background:#fff;color:#1f2a44;font-weight:700;font-size:15px;padding:4px 10px;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.2);opacity:0;transform:translateY(6px);transition:all .25s;margin-bottom:4px;white-space:nowrap}.crit .cb.on{opacity:1;transform:none}.critban{position:absolute;top:18%;left:50%;transform:translateX(-50%);background:#1f2a44;color:#f2a93b;font-weight:800;font-size:20px;padding:12px 20px;border-radius:18px;box-shadow:0 8px 24px rgba(0,0,0,.3);white-space:nowrap}
+
 .photo{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 10px;min-height:60px;background:var(--ink);color:var(--bg);border-radius:14px;cursor:pointer;font-weight:700;font-size:18px}.photo input{position:absolute;opacity:0;width:1px;height:1px}.photo::before{content:"";width:26px;height:20px;border:3px solid currentColor;border-radius:6px;box-sizing:border-box;background:radial-gradient(circle,currentColor 0 4px,transparent 5px)}
 .photo input{position:absolute;opacity:0;width:1px;height:1px}
 .photo:focus-within{outline:3px solid var(--carb)}
@@ -359,7 +361,7 @@ const LK='keto-he-v1';
 function lsSave(){try{localStorage.setItem(LK,JSON.stringify({days,S,W,C}))}catch(e){}}
 function lsLoad(){try{const o=JSON.parse(localStorage.getItem(LK)||'null');if(o){days=o.days||{};S={...DEF,...o.S};W=o.W||[];C=o.C||[]}}catch(e){}}
 async function put(path,val){lsSave();if(db&&ready){try{await db.doc(path).set(val)}catch(e){$('status').textContent='השמירה בענן נכשלה, נשמר במכשיר בלבד'}}}
-const saveDay=d=>put('days/'+d,{date:d,items:day(d).items,el:day(d).el,act:day(d).act});
+const saveDay=d=>{try{critCheck(d)}catch(e){}return put('days/'+d,{date:d,items:day(d).items,el:day(d).el,act:day(d).act})};
 // ===== המסע ל־90 =====
 function jPath(){return'M180 600 C 40 560, 40 470, 180 440 S 320 330, 180 300 S 40 190, 180 160 S 300 80, 180 60'}
 function jData(){const T=trend(),now=T.length?T[T.length-1]:null,last=now?now.t:S.start,tot_=Math.max(.1,S.start-S.goal),lost=Math.max(0,S.start-last),f=Math.max(0,Math.min(1,lost/tot_)),to=Math.max(0,last-S.goal);
@@ -399,6 +401,51 @@ function openJourney(){const J=jData(),o=document.createElement('div');o.classNa
  const pe=P.getPointAtLength(L);o.querySelector('#jflag').setAttribute('transform',`translate(${pe.x},${pe.y-6})`);
  const me=o.querySelector('#jme'),dur=S.anim?1800:0,t0=performance.now();
  const step=t=>{const k=dur?Math.min(1,(t-t0)/dur):1,e=1-Math.pow(1-k,3),fr=J.f*e,pt=P.getPointAtLength(L*fr);P.style.strokeDashoffset=L*(1-fr);me.setAttribute('transform',`translate(${pt.x},${pt.y})`);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+
+// ===== חיות שמתהלכות כשמזינים חלבון =====
+const CRIT=[
+ {re:/כבש|טלה|צלע.?כבש/,e:'🐑',say:'מֶה־אֶה!',kind:'walk',ms:5200},
+ {re:/בקר|סטייק|אנטריקוט|המבורגר|קבב|בשר|צלי|פילה|אסאדו|קציצ|נקניק|פסטרמה|כבד/,e:'🐄',say:'מוּ!',kind:'walk',ms:6200},
+ {re:/עוף|פרגית|חזה|שניצל|כנפ|שוק|הודו|כרעיים/,e:'🐓',say:'קוּקוּרִיקוּ!',kind:'run',ms:3400},
+ {re:/סלמון|דג|טונה|לברק|דניס|מושט|סרדינ|בורי|אמנון|מקרל|הרינג/,e:'🐟',say:'בְּלוּב',kind:'swim',ms:5000,flip:1},
+ {re:/ביצ|שקשוק|חביתה/,e:'🥚',say:'צִיף!',kind:'hatch',ms:4600},
+ {re:/אבוקדו/,e:'🥑',say:'',kind:'roll',ms:4200}];
+let seenIt=null;
+function critKey(x){return x.t+'|'+x.n}
+function critCheck(d){
+ if(!seenIt){seenIt=new Set();const n0=Date.now();for(const k in days)(days[k].items||[]).forEach(x=>{if(n0-(x.t||0)>=15000)seenIt.add(critKey(x))})}
+ const now=Date.now(),fresh=[];
+ (day(d).items||[]).forEach(x=>{const k=critKey(x);if(!seenIt.has(k)){seenIt.add(k);if(now-(x.t||0)<15000)fresh.push(x)}});
+ if(!fresh.length||!S.anim||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ const kinds=[];fresh.forEach(x=>{const c=CRIT.find(c=>c.re.test(x.n||''));if(c&&!kinds.includes(c))kinds.push(c)});
+ kinds.slice(0,4).forEach((c,i)=>setTimeout(()=>critter(c,i),i*700));
+ if(kinds.length>=3)critBanner();
+}
+function critLayer(){let L=document.getElementById('critL');if(!L){L=document.createElement('div');L.id='critL';document.body.appendChild(L)}return L}
+function critter(c,i){
+ const L=critLayer(),W=innerWidth,el=document.createElement('div');el.className='crit';
+ const y=c.kind==='swim'?innerHeight*0.45:c.kind==='hatch'?innerHeight-120:innerHeight-150-(i%2)*80;
+ el.innerHTML=`<span class="cb">${c.say}</span><span class="ce">${c.e}</span>`;if(c.flip)el.querySelector('.ce').style.scale='-1 1';el.style.top=y+'px';L.appendChild(el);
+ const ce=el.querySelector('.ce'),cb=el.querySelector('.cb');
+ if(c.kind==='hatch'){ // ביצה נסדקת, אפרוח יוצא והולך
+  el.style.left=(W/2-30)+'px';
+  ce.animate([{transform:'rotate(0)'},{transform:'rotate(-14deg)'},{transform:'rotate(14deg)'},{transform:'rotate(-10deg)'},{transform:'rotate(0)'}],{duration:900,iterations:1});
+  setTimeout(()=>{ce.textContent='🐣';cb.classList.add('on')},950);
+  setTimeout(()=>{ce.textContent='🐥';el.animate([{transform:'translateX(0)'},{transform:`translateX(${-W/2-80}px)`}],{duration:2600,easing:'ease-in',fill:'forwards'});
+   ce.animate([{transform:'translateY(0)'},{transform:'translateY(-8px)'},{transform:'translateY(0)'}],{duration:260,iterations:10})},1800);
+  setTimeout(()=>el.remove(),c.ms);return}
+ // כניסה מימין (עברית), יציאה משמאל; האימוג'י פונה שמאלה כברירת מחדל
+ el.style.left=W+'px';
+ el.animate([{transform:'translateX(0)'},{transform:`translateX(${-W-140}px)`}],{duration:c.ms,easing:'linear',fill:'forwards'});
+ if(c.kind==='walk')ce.animate([{transform:'translateY(0) rotate(-3deg)'},{transform:'translateY(-7px) rotate(3deg)'},{transform:'translateY(0) rotate(-3deg)'}],{duration:520,iterations:Infinity});
+ if(c.kind==='run')ce.animate([{transform:'translateY(0)'},{transform:'translateY(-16px)'},{transform:'translateY(0)'}],{duration:300,iterations:Infinity});
+ if(c.kind==='swim')ce.animate([{transform:'translateY(0) rotate(6deg)'},{transform:'translateY(-26px) rotate(-6deg)'},{transform:'translateY(0) rotate(6deg)'}],{duration:1400,iterations:Infinity,easing:'ease-in-out'});
+ if(c.kind==='roll')ce.animate([{transform:'rotate(0)'},{transform:'rotate(-360deg)'}],{duration:1100,iterations:Infinity});
+ if(c.say)setTimeout(()=>cb.classList.add('on'),c.ms*0.3),setTimeout(()=>cb.classList.remove('on'),c.ms*0.3+1300);
+ setTimeout(()=>el.remove(),c.ms+100);
+}
+function critBanner(){const L=critLayer(),b=document.createElement('div');b.className='critban';b.textContent='מצעד חלבון! ארוחה קיטו אמיתית';L.appendChild(b);
+ b.animate([{opacity:0,transform:'translate(-50%,-20px) scale(.8)'},{opacity:1,transform:'translate(-50%,0) scale(1)',offset:.15},{opacity:1,offset:.85},{opacity:0,transform:'translate(-50%,-10px)'}],{duration:3200,fill:'forwards'});setTimeout(()=>b.remove(),3300)}
 
 const MET={'הליכה':3.5,'הליכה מהירה':4.3,'אימון כוח':5,'ריצה':9,'אופניים':7,'שחייה':7,'אחר':4};
 function wNow(){const T=trend();return T.length?T[T.length-1].t:S.start}
@@ -519,7 +566,7 @@ function TM(){return $('tm').value||''}
 const NUMW={'חצי':.5,'אחד':1,'אחת':1,'שני':2,'שתי':2,'שניים':2,'שתיים':2,'שלוש':3,'שלושה':3,'ארבע':4,'ארבעה':4,'רבע':.25};
 function takeTime(q){const m=q.match(/(?:^|\s|ב)(\d{1,2})[:.](\d{2})(?=\s|$|,)/);if(!m)return{q,tm:''};const tm=m[1].padStart(2,'0')+':'+m[2];return{q:q.replace(m[0],' ').trim(),tm}}
 function localParse(q){const all=[...C,...F].map(x=>[x.n,x.k,x.f,x.p,x.c,x.u||'מנה',x.ug||100]);const out=[],miss=[];
- q.split(/[,،;\n]+|\s+ו(?=[א-ת]{3})|\s+עם\s+/).map(x=>x.trim()).filter(Boolean).forEach(part=>{const ws=part.split(/\s+/);let best=null,bs=0,bi=-1;
+ q.split(/[,،;\n]+|\s+ו(?=[א-ת]{3})|\s+ו[־-]?(?=\d)|\s+עם\s+/).map(x=>x.trim()).filter(Boolean).forEach(part=>{const ws=part.split(/\s+/);let best=null,bs=0,bi=-1;
   all.forEach(f=>{const nm=f[0],base=nm.split(/[ (\/]/)[0];if(part.includes(nm)&&nm.length*2>bs){best=f;bs=nm.length*2;bi=ws.findIndex(w=>w.startsWith(base.slice(0,3)));return}
    ws.forEach((w,i)=>{[w,w.replace(/^[והב](?=[א-ת]{3})/,'')].forEach(ww=>{if(base.length>=3&&(ww===base||(ww.startsWith(base.slice(0,3))&&Math.abs(ww.length-base.length)<=2))&&base.length>bs){best=f;bs=base.length;bi=i}})})});
   if(!best){miss.push(part);return}
@@ -607,7 +654,7 @@ ready=true;
 $('bk').onclick=async()=>{const t=JSON.stringify({days,S,W,C});$('bkt').value=t;try{await navigator.clipboard.writeText(t);$('bkn').textContent='הגיבוי הועתק.'}catch(e){$('bkn').textContent='סמן את הטקסט והעתק ידנית.'}};
 $('rsbtn').onclick=()=>{try{const o=JSON.parse($('bkt').value);if(!o.days)throw 0;days=o.days;S={...DEF,...o.S};W=o.W||[];C=o.C||[];lsSave();fillSet();render();$('bkn').textContent='שוחזר.'}catch(e){$('bkn').textContent='הטקסט אינו גיבוי תקין.'}};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-const APP_VER='2.6';$('ver').textContent='גרסה '+APP_VER;
+const APP_VER='2.7';$('ver').textContent='גרסה '+APP_VER;
 $('upd').onclick=async()=>{const b=$('upd');b.disabled=true;b.textContent='בודק…';
  try{const v=(await (await fetch('version.json?'+Date.now(),{cache:'no-store'})).json()).v;
   if(v===APP_VER){b.textContent='זו הגרסה האחרונה';setTimeout(()=>{b.disabled=false;b.textContent='בדוק עדכון'},2500);return}
