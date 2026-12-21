@@ -287,10 +287,10 @@ details summary{cursor:pointer;font:700 20px Rubik,sans-serif;min-height:44px;di
  </section>
  <section>
   <details>
-   <summary>זיהוי ארוחות (Claude או Gemini)</summary>
-   <p class="note">כדי לתאר ארוחה במילים, לצלם צלחת או לקבל סיכום יומי, צריך מפתח API אישי. מדביקים אחד משניהם, והאפליקציה מזהה לבד של מי הוא:<br>
-   <b>Gemini (חינם):</b> ב־<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> לוחצים Create API key. המנוי הרגיל של Gemini לא כולל API, אבל המפתח הזה חינמי עם מכסה יומית. בגרסה החינמית Google רשאית להשתמש בתמונות לשיפור המודלים.<br>
-   <b>Claude (בתשלום):</b> ב־<a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a> טוענים קרדיט קטן ויוצרים מפתח. כ־5 אגורות לתמונה.<br>
+   <summary>זיהוי חכם (לא חובה)</summary>
+   <p class="note">האפליקציה עובדת גם בלי מפתח: היא מזהה מהטקסט מזונות מהרשימה שלה. עם מפתח, Gemini מבין כל תיאור חופשי, מחשב כמויות בצורה חכמה, מבצע תיקונים כמו "תתקן: הגבינה 50 גרם", ונותן סיכום יומי. מדביקים אחד משניהם:<br>
+   <b>Gemini (חינם):</b> ב־<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> לוחצים Create API key. המנוי הרגיל של Gemini לא כולל API, אבל המפתח הזה חינמי עם מכסה יומית. בגרסה החינמית Google רשאית להשתמש במה שנשלח לשיפור המודלים.<br>
+   <b>Claude (בתשלום):</b> ב־<a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a> טוענים קרדיט קטן ויוצרים מפתח. כאגורה לארוחה.<br>
    המפתח נשמר רק בטלפון הזה.</p>
    <form class="row" id="kf"><label class="f">מפתח API<input id="apikey" type="password" autocomplete="off" placeholder="AIza... או sk-ant-..."></label><button type="submit">שמור</button><button type="button" class="ghost" id="kdel">מחק מפתח</button></form>
    <p class="note" id="kn"></p>
@@ -560,7 +560,7 @@ ready=true;
 $('bk').onclick=async()=>{const t=JSON.stringify({days,S,W,C});$('bkt').value=t;try{await navigator.clipboard.writeText(t);$('bkn').textContent='הגיבוי הועתק.'}catch(e){$('bkn').textContent='סמן את הטקסט והעתק ידנית.'}};
 $('rsbtn').onclick=()=>{try{const o=JSON.parse($('bkt').value);if(!o.days)throw 0;days=o.days;S={...DEF,...o.S};W=o.W||[];C=o.C||[];lsSave();fillSet();render();$('bkn').textContent='שוחזר.'}catch(e){$('bkn').textContent='הטקסט אינו גיבוי תקין.'}};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-const APP_VER='2.4';$('ver').textContent='גרסה '+APP_VER;
+const APP_VER='2.5';$('ver').textContent='גרסה '+APP_VER;
 $('upd').onclick=async()=>{const b=$('upd');b.disabled=true;b.textContent='בודק…';
  try{const v=(await (await fetch('version.json?'+Date.now(),{cache:'no-store'})).json()).v;
   if(v===APP_VER){b.textContent='זו הגרסה האחרונה';setTimeout(()=>{b.disabled=false;b.textContent='בדוק עדכון'},2500);return}
@@ -607,7 +607,7 @@ async function llm(prompt,img,json){
  if(res.stop_reason==='refusal')throw{code:'refusal'};const t=res.content.find(x=>x.type==='text');return json?JSON.parse(t?t.text:'{}'):(t?t.text:'')}
 async function ask(prompt,img){return Promise.race([llm(prompt,img,true),new Promise((_,no)=>setTimeout(()=>no({code:'timeout'}),img?85000:45000))])}
 const sm={json:(p,o)=>ask(p,o&&o.images&&o.images[0])};
-function aiOn(){const on=!!getKey();$('sumb').hidden=!on;$('aibox').hidden=false;$('phbox').hidden=false;$('phl').textContent=on?'צלם את הצלחת, ו־'+(isGem()?'Gemini':'Claude')+' יזהה מה יש בה':'צילום ארוחה: לחץ כדי להפעיל';$('ph').disabled=!on;$('kn').textContent=on?'מפתח '+(isGem()?'Gemini':'Claude')+' שמור. הזיהוי פעיל.':'אין מפתח. הזיהוי כבוי.'}
+function aiOn(){const on=!!getKey();$('sumb').hidden=!on;$('aibox').hidden=false;$('phbox').hidden=true;$('phl').textContent=on?'צלם את הצלחת, ו־'+(isGem()?'Gemini':'Claude')+' יזהה מה יש בה':'צילום ארוחה: לחץ כדי להפעיל';$('ph').disabled=!on;$('kn').textContent=on?'מפתח '+(isGem()?'Gemini':'Claude')+' שמור. הזיהוי פעיל.':'אין מפתח. הזיהוי כבוי.'}
 $('kf').addEventListener('submit',e=>{e.preventDefault();const k=$('apikey').value.replace(/[\s"'`]/g,'');if(k.length<20){$('kn').textContent='המפתח קצר מדי. העתק אותו שוב במלואו מ־AI Studio.';return}try{localStorage.setItem(KK,k)}catch(x){}client=null;$('apikey').value='';aiOn()});
 $('kdel').onclick=()=>{try{localStorage.removeItem(KK)}catch(x){}client=null;aiOn()};
 $('phbox').addEventListener('click',e=>{if(getKey())return;e.preventDefault();const k=$('apikey');k.closest('section,details')?.setAttribute('open','');k.scrollIntoView({behavior:'smooth',block:'center'});$('kn').textContent='כדי לצלם ארוחות, הדבק כאן את מפתח Gemini ולחץ שמור.';setTimeout(()=>k.focus(),400)});$('ph').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;let b=f;try{b=await shrink(f)}catch(x){}e.target.value='';attachImg(b)});
