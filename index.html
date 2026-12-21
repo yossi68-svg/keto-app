@@ -61,6 +61,14 @@ label.f{display:grid;gap:4px;font-size:14px;color:var(--mut)}
 .k-ח{color:var(--carb)}.k-ב{color:var(--pro)}.k-פ{color:var(--mut)}
 .prev{font-size:14px;color:var(--mut);margin-top:8px;min-height:1.5em}
 [hidden]{display:none!important}
+.tro{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px}.md{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:16px;background:var(--card);border:1px solid var(--rb);color:var(--mut);font:inherit;min-height:88px;cursor:pointer}.md span{font-size:30px;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:rgba(127,127,127,.15);filter:grayscale(1);opacity:.6}.md b{font-size:12px;font-weight:600;text-align:center;line-height:1.2}.md.on{color:var(--ink);border-color:#f2a93b}.md.on span{filter:none;opacity:1;background:radial-gradient(circle,#ffe3a8,#f2a93b);box-shadow:0 0 0 3px rgba(242,169,59,.25)}
+.mdl{position:fixed;inset:0;z-index:9998;background:rgba(10,14,26,.82);display:grid;place-items:center;backdrop-filter:blur(4px)}.mdl-c{position:relative;z-index:1;text-align:center;color:#fff;padding:24px;animation:mdIn .6s cubic-bezier(.2,1.4,.4,1)}.mdl-ring{width:150px;height:150px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#ffe3a8 0,#f2a93b 70%);box-shadow:0 0 0 8px rgba(242,169,59,.25),0 0 60px rgba(242,169,59,.7);animation:mdSpin 1s ease}.mdl-ring span{font-size:78px}.mdl-k{margin:0;color:#ffd27a;font-weight:700;letter-spacing:.5px}.mdl-c h3{font:800 30px Rubik,sans-serif;margin:6px 0}.mdl-c p{margin:4px 0 0}.mdl-c button{margin-top:18px;background:#f2a93b;color:#1f2a44;border:0;border-radius:999px;padding:12px 34px;font:800 18px Heebo,sans-serif}.mdl-cf{position:absolute;left:50%;top:42%;width:10px;height:10px;border-radius:2px;pointer-events:none}
+@keyframes mdIn{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:none}}@keyframes mdSpin{from{transform:rotateY(540deg) scale(.3)}to{transform:none}}
+.party .cmp{color:#ffd27a;font-weight:700;margin-top:8px}
+.wr{position:fixed;inset:0;z-index:9997;color:#fff;transition:background .5s;display:flex;flex-direction:column;user-select:none}.wr-bars{display:flex;gap:4px;padding:14px 14px 0}.wr-bars i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden}.wr-bars b{display:block;height:100%;width:0;background:#fff}.wr-close{position:absolute;top:22px;left:12px;background:none;border:0;color:#fff;font-size:32px;line-height:1}
+.wr-card{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:8px}.wr-card.in>*{animation:wrUp .6s ease both}.wr-card.in>*:nth-child(2){animation-delay:.15s}.wr-card.in>*:nth-child(3){animation-delay:.3s}.wr-card h3{font:800 30px Rubik,sans-serif;margin:0 0 10px;color:#ffd27a}.wr-card p{font-size:19px;margin:0;line-height:1.5}.wr-big{font:800 64px Rubik,sans-serif!important;line-height:1.1!important}.wr-row{display:flex;align-items:center;gap:12px;font-size:22px!important;animation:wrUp .5s ease both}.wr-row span{font-size:40px}.wr-row b{font-weight:500;opacity:.75;font-size:16px}.wr-x,.wr-open{margin-top:18px;background:#f2a93b;color:#1f2a44;border:0;border-radius:999px;padding:12px 30px;font:800 17px Heebo,sans-serif}.wr-open{display:block;margin:10px 0}
+@keyframes wrUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.shb{border-color:#f2a93b}
 #critL{position:fixed;inset:0;pointer-events:none;z-index:9999;overflow:hidden}.crit{position:absolute;display:flex;flex-direction:column;align-items:center}.crit .ce{font-size:58px;line-height:1;display:inline-block;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))}.crit .cb{background:#fff;color:#1f2a44;font-weight:700;font-size:15px;padding:4px 10px;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.2);opacity:0;transform:translateY(6px);transition:all .25s;margin-bottom:4px;white-space:nowrap}.crit .cb.on{opacity:1;transform:none}.critban{position:absolute;top:18%;left:50%;transform:translateX(-50%);background:#1f2a44;color:#f2a93b;font-weight:800;font-size:20px;padding:12px 20px;border-radius:18px;box-shadow:0 8px 24px rgba(0,0,0,.3);white-space:nowrap}
 
 .photo{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 10px;min-height:60px;background:var(--ink);color:var(--bg);border-radius:14px;cursor:pointer;font-weight:700;font-size:18px}.photo input{position:absolute;opacity:0;width:1px;height:1px}.photo::before{content:"";width:26px;height:20px;border:3px solid currentColor;border-radius:6px;box-sizing:border-box;background:radial-gradient(circle,currentColor 0 4px,transparent 5px)}
@@ -179,7 +187,7 @@ const S=o.S||{},W=o.W||[],days=o.days||{};if(S.anim===false){e.remove();return}
 const kill=()=>{if(e.isConnected)e.remove()};e.addEventListener('click',kill);setTimeout(kill,5200);
 const start=+S.start||100,goal=+S.goal||90,last=W.length?+W[W.length-1].kg:start,pct=Math.max(.03,Math.min(1,(start-last)/(start-goal||1)));
 const h=new Date().getHours(),hi=h<5?'לילה טוב':h<12?'בוקר טוב':h<17?'צהריים טובים':h<21?'ערב טוב':'לילה טוב';
-document.getElementById('spHi').textContent=hi+', יוסי';
+const dw=new Date().getDay();const hi2=(dw===5&&h>=11)?'שבת שלום':((dw===6&&h>=17)||(dw===0&&h<5))?'שבוע טוב':hi;document.getElementById('spHi').textContent=hi2+', יוסי';
 const left=Math.max(0,last-goal);document.getElementById('spLeft').textContent=left>0?'עוד '+left.toFixed(1)+' ק"ג עד '+goal:'הגעת ל־'+goal+'! אלוף';
 const ds=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 let st=0;{const d=new Date();if(!(days[ds(d)]||{}).items?.length)d.setDate(d.getDate()-1);while((days[ds(d)]||{}).items?.length){st++;d.setDate(d.getDate()-1)}}
@@ -220,6 +228,7 @@ function burst(){const av=e.querySelector('.sp-av').getBoundingClientRect(),cx=a
 </header>
 <main class="wrap">
  <section>
+  <div class="wk shb" id="shb" hidden></div>
   <div class="wk" id="wk" hidden></div>
   <div class="tip" id="tip"></div>
   <h2>מה אכלת?</h2>
@@ -265,7 +274,12 @@ function burst(){const av=e.querySelector('.sp-av').getBoundingClientRect(),cx=a
    <p class="note" style="margin:6px 0 0">הקלוריות של הפעילות הן הערכה בלבד ולא נוספות ליעד האוכל.</p>
   </div>
  </section>
- <section class="grid2">
+ <section>
+   <h2>ארון גביעים <small id="troN" style="font-size:14px;color:var(--mut);font-weight:500"></small></h2>
+   <div class="tro" id="tro"></div>
+   <p class="note" id="trod">נגיעה במדליה מראה איך משיגים אותה.</p>
+  </section>
+  <section class="grid2">
   <div class="el">
    <h2>אלקטרוליטים: בלי שפעת קיטו</h2>
    <p class="note">בשבועיים הראשונים הכליות מפרישות יותר נתרן ומים. זה הגורם העיקרי לכאב ראש, עייפות וחולשה, ואפשר למנוע אותו.</p>
@@ -407,7 +421,7 @@ const LK='keto-he-v1';
 function lsSave(){try{localStorage.setItem(LK,JSON.stringify({days,S,W,C}))}catch(e){}}
 function lsLoad(){try{const o=JSON.parse(localStorage.getItem(LK)||'null');if(o){days=o.days||{};S={...DEF,...o.S};W=o.W||[];C=o.C||[]}}catch(e){}}
 async function put(path,val){lsSave();if(db&&ready){try{await db.doc(path).set(val)}catch(e){$('status').textContent='השמירה בענן נכשלה, נשמר במכשיר בלבד'}}}
-const saveDay=d=>{try{critCheck(d)}catch(e){}return put('days/'+d,{date:d,items:day(d).items,el:day(d).el,act:day(d).act})};
+const saveDay=d=>{try{critCheck(d)}catch(e){}setTimeout(()=>{try{sayCheck()}catch(e){}},400);return put('days/'+d,{date:d,items:day(d).items,el:day(d).el,act:day(d).act})};
 // ===== המסע ל־90 =====
 function jPath(){return'M180 600 C 40 560, 40 470, 180 440 S 320 330, 180 300 S 40 190, 180 160 S 300 80, 180 60'}
 function jData(){const T=trend(),now=T.length?T[T.length-1]:null,last=now?now.t:S.start,tot_=Math.max(.1,S.start-S.goal),lost=Math.max(0,S.start-last),f=Math.max(0,Math.min(1,lost/tot_)),to=Math.max(0,last-S.goal);
@@ -493,6 +507,82 @@ function critter(c,i){
 function critBanner(){const L=critLayer(),b=document.createElement('div');b.className='critban';b.textContent='מצעד חלבון! ארוחה קיטו אמיתית';L.appendChild(b);
  b.animate([{opacity:0,transform:'translate(-50%,-20px) scale(.8)'},{opacity:1,transform:'translate(-50%,0) scale(1)',offset:.15},{opacity:1,offset:.85},{opacity:0,transform:'translate(-50%,-10px)'}],{duration:3200,fill:'forwards'});setTimeout(()=>b.remove(),3300)}
 
+// ===== הפתעות: מדליות, קילו חגיגי, סיכום שבועי, משוב קולי, שבת =====
+const LS={g(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},s(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const DOW=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+function dayList(){return Object.keys(days).filter(k=>(days[k].items||[]).length).sort()}
+function lostKg(){if(!W.length)return 0;return Math.max(0,(+S.start||100)-Math.min(...W.map(x=>+x.kg)))}
+function daysWith(re){return dayList().filter(k=>days[k].items.some(x=>re.test(x.n||''))).length}
+function lowCarbRun(){let best=0,run=0,prev=null;dayList().forEach(k=>{const t=tot(days[k].items),ok=t.c<=tg(k).c;const cont=prev&&(parse(k)-parse(prev))/864e5===1;run=ok?(cont?run+1:1):0;best=Math.max(best,run);prev=k});return best}
+function bestScore(){let b=0;dayList().forEach(k=>{const s=score(tot(days[k].items));if(s&&s.s>b)b=s.s});return b}
+const MEDALS=[
+ {id:'first',ic:'📝',n:'צעד ראשון',d:'הארוחה הראשונה ביומן',t:()=>dayList().length>=1},
+ {id:'s3',ic:'🔥',n:'שלושה ברצף',d:'3 ימים ברצף עם ציון 80 ומעלה',t:()=>streakN()>=3},
+ {id:'s7',ic:'🏆',n:'שבוע מושלם',d:'7 ימים ברצף עם ציון 80 ומעלה',t:()=>streakN()>=7},
+ {id:'sc90',ic:'⭐',n:'כוכב קיטו',d:'יום עם ציון 90 ומעלה',t:()=>bestScore()>=90},
+ {id:'sc97',ic:'💎',n:'יהלום',d:'יום עם ציון 97 ומעלה',t:()=>bestScore()>=97},
+ {id:'lc7',ic:'🥑',n:'שבוע בלי חריגה',d:'7 ימים רצופים בתוך יעד הפחמימות',t:()=>lowCarbRun()>=7},
+ {id:'bp5',ic:'☕',n:'מלך הקפה',d:'5 ימים עם קפה בולטפרוף',t:()=>daysWith(/בולטפרוף/)>=5},
+ {id:'salt7',ic:'🧂',n:'מלח הארץ',d:'7 בקרים של חצי כפית מלח',t:()=>Object.keys(days).filter(k=>days[k].el&&days[k].el.salt).length>=7},
+ {id:'fish3',ic:'🐟',n:'ים של אומגה',d:'דגים ב־3 ימים שונים',t:()=>daysWith(/סלמון|דג|טונה|לברק|דניס|סרדינ|מקרל/)>=3},
+ {id:'move',ic:'👟',n:'יצאתי לזוז',d:'פעילות גופנית ראשונה ביומן',t:()=>Object.values(days).some(x=>(x.act||[]).length)},
+ {id:'kg1',ic:'🎈',n:'קילו ראשון',d:'ירדת קילו שלם',t:()=>lostKg()>=1},
+ {id:'kg3',ic:'🚀',n:'שלושה קילו',d:'3 ק"ג פחות',t:()=>lostKg()>=3},
+ {id:'kg5',ic:'🏔️',n:'חצי הדרך',d:'5 ק"ג פחות',t:()=>lostKg()>=5},
+ {id:'kg10',ic:'👑',n:'הגעת ל־90',d:'היעד הגדול',t:()=>lostKg()>=(+S.start||100)-(+S.goal||90)}];
+function afterSplash(f){document.getElementById('spl')?setTimeout(()=>afterSplash(f),700):f()}
+function medalCheck(){if(!ready)return;if(document.getElementById('spl')){afterSplash(medalCheck);return}const got=LS.g('keto-medals',{}),neu=[];MEDALS.forEach(m=>{if(!got[m.id]){let ok=false;try{ok=m.t()}catch(e){}if(ok){got[m.id]=ds(new Date());neu.push(m)}}});
+ if(neu.length){LS.s('keto-medals',got);medalShow(neu)}renderTrophy()}
+function renderTrophy(){const el=document.getElementById('tro');if(!el)return;const got=LS.g('keto-medals',{});const n=MEDALS.filter(m=>got[m.id]).length;
+ document.getElementById('troN').textContent=n+' מתוך '+MEDALS.length;
+ el.innerHTML=MEDALS.map(m=>got[m.id]?`<button type="button" class="md on" data-md="${m.id}"><span>${m.ic}</span><b>${m.n}</b></button>`:`<button type="button" class="md" data-md="${m.id}"><span>?</span><b>${m.n}</b></button>`).join('')}
+function medalShow(list){let i=0;const o=document.createElement('div');o.className='mdl';document.body.appendChild(o);
+ const show=()=>{const m=list[i];o.innerHTML=`<div class="mdl-c"><div class="mdl-ring"><span>${m.ic}</span></div><p class="mdl-k">מדליה חדשה${list.length>1?` (${i+1}/${list.length})`:''}</p><h3>${m.n}</h3><p>${m.d}</p><button type="button">${i<list.length-1?'הבאה':'יש!'}</button></div>`;
+  const cs=['#f2a93b','#ffd27a','#e76f51','#fff','#4a7bd0'];for(let j=0;j<36;j++){const c=document.createElement('i');c.className='mdl-cf';c.style.background=cs[j%5];o.appendChild(c);const a=Math.random()*6.28,r=120+Math.random()*180;
+   c.animate([{transform:'translate(-50%,-50%)',opacity:1},{transform:`translate(calc(-50% + ${Math.cos(a)*r}px),calc(-50% + ${Math.sin(a)*r+80}px)) rotate(${Math.random()*600}deg)`,opacity:0}],{duration:1300+Math.random()*600,easing:'cubic-bezier(.1,.7,.3,1)',fill:'forwards'})}
+  o.querySelector('button').onclick=e=>{e.stopPropagation();i++;i<list.length?show():o.remove()}};
+ show()}
+// קילו חגיגי: השוואה מוחשית
+const KGCMP=['5 חבילות חמאה של 200 גרם','2 בקבוקי שמן זית של ליטר','חתול בית קטן','4 קרטונים של 30 ביצים','אבטיח בינוני','6 שקיות קמח של קילו','מחשב נייד ותיק מלא בכבלים','צמיג של רכב פרטי','9 קרטוני חלב','דלי צבע של 10 ליטר'];
+function kgCmp(kg){const i=Math.max(1,Math.min(10,kg))-1;return 'ירדת משקל של '+KGCMP[i]+'. את זה כבר לא סוחבים.'}
+// משוב קולי כשהציון עובר 90
+function sayCheck(){if(!S.anim||!('speechSynthesis' in window))return;const sc=score(tot(day(cur).items));if(!sc||sc.s<90||cur!==ds(new Date()))return;if(LS.g('keto-say','')===cur)return;LS.s('keto-say',cur);
+ try{const u=new SpeechSynthesisUtterance(sc.s>=97?`וואו יוסי! ציון ${sc.s}. זה יום של אלופים.`:`כל הכבוד יוסי! ציון ${sc.s} היום. ככה ממשיכים.`);u.lang='he-IL';const v=speechSynthesis.getVoices().find(v=>/^he|^iw/i.test(v.lang));if(v)u.voice=v;u.rate=1.02;speechSynthesis.speak(u)}catch(e){}}
+// סיכום שבועי בסגנון כרטיסים
+function wrapData(){const now=new Date();const end=new Date(now);if(now.getDay()===0)end.setDate(end.getDate()-1);const ks=[];for(let i=6;i>=0;i--){const d=new Date(end);d.setDate(d.getDate()-i);ks.push(ds(d))}
+ let n=0,sum=0,best=null,bp=0,pro=0;const cnt={};ks.forEach(k=>{const x=days[k];if(!x||!x.items.length)return;n++;const t=tot(x.items),s=score(t);if(s){sum+=s.s;if(!best||s.s>best.s)best={k,s:s.s}}pro+=t.p;if(x.items.some(i=>/בולטפרוף/.test(i.n)))bp++;
+  x.items.forEach(i=>{const nm=(i.n||'').split(/[ (]/)[0];cnt[nm]=(cnt[nm]||0)+1})});
+ const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,3);const w=weekData();const got=LS.g('keto-medals',{}),md=MEDALS.filter(m=>got[m.id]&&ks.includes(got[m.id]));
+ return{n,avg:n?Math.round(sum/n):null,best,bp,pro:Math.round(pro),top,dw:w.dw,md,goal:wkGoal(w)}}
+function wkGoal(w){if(w.n<4)return 'לרשום ביומן לפחות 5 ימים.';if(w.carbHi>=2)return 'פחמימה נטו מתחת ל־'+tg().c+' גר\' בכל יום.';if(w.proLo>=2)return 'חלבון בכל ארוחה: ביצים, דג או עוף.';if(w.act<60)return '2 הליכות של 20 דקות.';return 'להמשיך בדיוק ככה.'}
+function foodIc(n){if(/קפה/.test(n))return '☕';const c=(typeof CRIT!=='undefined')&&CRIT.find(c=>c.re.test(n));return c?c.e:'🍽️'}
+function openWrapped(){const W_=wrapData(),o=document.createElement('div');o.className='wr';
+ const cards=[
+  {bg:'#1f2a44',h:'השבוע שלך',b:`<p class="wr-big">🎬</p><p>7 ימים, ${W_.n} מהם ביומן.<br>בוא נראה מה עשית.</p>`},
+  {bg:'#3a2a5e',h:'הציון הממוצע',b:`<p class="wr-big wr-num" data-to="${W_.avg||0}">0</p><p>${W_.best?`היום הכי טוב: ${DOW[parse(W_.best.k).getDay()]}, ציון ${W_.best.s}`:'עוד אין ימים עם ציון'}</p>`},
+  {bg:'#0f4c5c',h:'הכוכבים בצלחת',b:W_.top.length?W_.top.map((t,i)=>`<p class="wr-row" style="animation-delay:${.2+i*.35}s"><span>${foodIc(t[0])}</span>${esc(t[0])}<b>${t[1]} פעמים</b></p>`).join('')+`<p style="margin-top:14px">${W_.pro} גרם חלבון בשבוע</p>`:'<p>היומן היה ריק השבוע</p>'},
+  {bg:'#5b3a1a',h:'קפה בולטפרוף',b:`<p class="wr-big">☕</p><p class="wr-big wr-num" data-to="${W_.bp}">0</p><p>בקרים עם קפה בולטפרוף</p>`},
+  {bg:'#1d5c3a',h:'המשקל',b:`<p class="wr-big">${W_.dw==null?'⚖️':W_.dw<=0?'📉':'📈'}</p><p class="wr-big">${W_.dw==null?'–':(W_.dw<=0?W_.dw:'+'+W_.dw)} ק"ג</p><p>${W_.dw==null?'צריך עוד שקילות כדי לראות מגמה':W_.dw<=0?'המגמה יורדת. בדיוק לשם.':'שבוע של מים ומלח, לא של שומן. ממשיכים.'}</p>`},
+  {bg:'#4a1f3a',h:'מדליות השבוע',b:W_.md.length?`<p class="wr-big">${W_.md.map(m=>m.ic).join(' ')}</p><p>${W_.md.map(m=>m.n).join(', ')}</p>`:'<p class="wr-big">🎯</p><p>השבוע בלי מדליות חדשות. הבא בתור מחכה לך.</p>'},
+  {bg:'#1f2a44',h:'שבוע טוב, יוסי',b:`<p class="wr-big">🕯️</p><p><b>יעד אחד לשבוע הבא:</b><br>${W_.goal}</p><button type="button" class="wr-x">סגור</button>`}];
+ o.innerHTML=`<div class="wr-bars">${cards.map(()=>'<i><b></b></i>').join('')}</div><div class="wr-card"></div><button type="button" class="wr-close" aria-label="סגור">×</button>`;document.body.appendChild(o);
+ let i=0,tm=null;const card=o.querySelector('.wr-card'),bars=o.querySelectorAll('.wr-bars b');
+ const go=k=>{if(k<0)k=0;if(k>=cards.length){o.remove();return}i=k;clearTimeout(tm);const c=cards[i];o.style.background=c.bg;card.innerHTML=`<h3>${c.h}</h3>${c.b}`;card.classList.remove('in');void card.offsetWidth;card.classList.add('in');
+  bars.forEach((b,j)=>{b.style.transition='none';b.style.width=j<i?'100%':'0';});requestAnimationFrame(()=>{bars[i].style.transition='width 5.5s linear';bars[i].style.width='100%'});
+  card.querySelectorAll('.wr-num').forEach(n=>{const to=+n.dataset.to,t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/900);n.textContent=Math.round(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)});
+  const x=card.querySelector('.wr-x');if(x)x.onclick=e=>{e.stopPropagation();o.remove()};if(i<cards.length-1)tm=setTimeout(()=>go(i+1),5500)};
+ o.addEventListener('click',e=>{if(e.target.closest('.wr-close')){clearTimeout(tm);o.remove();return}const r=o.getBoundingClientRect();go(e.clientX<r.width/2?i+1:i-1)});
+ go(0)}
+// מצב שבת
+function renderShabbat(){const el=document.getElementById('shb');if(!el)return;const now=new Date(),d=now.getDay(),h=now.getHours();
+ if(d===5&&h>=11){if(LS.g('keto-shb','')===cur){el.hidden=true;return}el.hidden=false;el.innerHTML=`<h2>שבת שלום, יוסי 🕯️</h2><p>תכנון קטן לשבת: חמין בלי תפוחי אדמה ושעועית (בשר, ביצים חומות, ירקות), סלטים ירוקים, דג בפתיחה. מוותרים על החלה והקוגל ונהנים מכל השאר.</p><p class="note">האפליקציה נחה עד מוצאי שבת. אין תזכורות.</p><button type="button" id="shbx">שבת שלום</button>`;
+  document.getElementById('shbx').onclick=()=>{LS.s('keto-shb',cur);el.hidden=true};return}
+ el.hidden=true}
+function funAfter(){renderShabbat();renderTrophy();setTimeout(medalCheck,600);
+ const wk=document.getElementById('wk');if(wk&&!wk.hidden&&!wk.querySelector('.wr-open')){const b=document.createElement('button');b.type='button';b.className='wr-open';b.textContent='הסיכום השבועי שלך ▶';b.onclick=openWrapped;wk.insertBefore(b,wk.querySelector('#wkx'))}
+ const now=new Date(),dd=now.getDay();if(ready&&((dd===6&&now.getHours()>=18)||(dd===0&&now.getHours()<14))){const wid=ds(dd===0?new Date(now.getTime()-864e5):now);if(LS.g('keto-wrap','')!==wid&&dayList().length){LS.s('keto-wrap',wid);setTimeout(()=>afterSplash(openWrapped),1200)}}}
+render=(f=>function(){const r=f.apply(this,arguments);try{funAfter()}catch(e){console.error(e)}return r})(render);
+
 const MET={'הליכה':3.5,'הליכה מהירה':4.3,'אימון כוח':5,'ריצה':9,'אופניים':7,'שחייה':7,'אחר':4};
 function wNow(){const T=trend();return T.length?T[T.length-1].t:S.start}
 const actK=a=>Math.round((MET[a.ty]||4)*wNow()*a.min/60);
@@ -508,8 +598,8 @@ function drawMe(lost){$('jgoal').textContent=S.goal;const tot_=Math.max(1,S.star
  let prev=0;try{prev=+localStorage.getItem('keto-kgm')||0}catch(e){}
  if(kg>prev&&ready){try{localStorage.setItem('keto-kgm',kg)}catch(e){}party(kg,N)}else if(kg<prev){try{localStorage.setItem('keto-kgm',kg)}catch(e){}}}
 function party(kg,N){const o=document.createElement('div');o.className='party';const cs=['#f2a93b','#e76f51','#4a7bd0','#fff'];
- o.innerHTML=Array.from({length:40},(_,i)=>`<i style="left:${Math.random()*100}%;background:${cs[i%4]};animation-delay:${Math.random()*.8}s"></i>`).join('')+`<div><img src="${$('meA').src}" alt=""><h3>${kg>=N?'הגעת ליעד!':'ירדת עוד קילו!'}</h3><p>${kg} ק"ג מאז ההתחלה${kg<N?`. נשארו ${N-kg}.`:'.'}</p></div>`;
- o.addEventListener('click',()=>o.remove());document.body.appendChild(o);setTimeout(()=>o.remove(),6000)}
+ o.innerHTML=Array.from({length:40},(_,i)=>`<i style="left:${Math.random()*100}%;background:${cs[i%4]};animation-delay:${Math.random()*.8}s"></i>`).join('')+`<div><img src="${$('meA').src}" alt=""><h3>${kg>=N?'הגעת ליעד!':'ירדת עוד קילו!'}</h3><p>${kg} ק"ג מאז ההתחלה${kg<N?`. נשארו ${N-kg}.`:'.'}</p><p class="cmp">${kgCmp(kg)}</p></div>`;
+ o.addEventListener('click',()=>o.remove());document.body.appendChild(o);setTimeout(()=>o.remove(),8000)}
 const TIPS=['2.5 עד 3 ליטר מים ביום, ויותר בקיץ. רוב העייפות בהתחלה היא מחוסר מים ומלח.','כאב ראש או חולשה בשבוע הראשון? קודם כוס ציר עוף מלוח. בדרך כלל זה עובר תוך חצי שעה.','חלבון בכל ארוחה שומר על השרירים בזמן הירידה במשקל (פיני ווולק).','עלים ירוקים, מלפפון וקישוא נותנים נפח ושובע כמעט בלי פחמימה.','כף שמן זית על הסלט מוסיפה שומן טוב ושובע.','קפיצה של קילו אחרי ארוחה מלוחה היא מים, לא שומן. מסתכלים על קו המגמה.','7 שעות שינה משפרות את הרעב והשובע למחרת.','הליכה של 15–20 דקות אחרי ארוחה מורידה את הסוכר בדם.','חופן מקדמיה זה כבר כ־200 קק"ל. טעים, אבל שוקלים.','גבינות צהובות קל לאכול בלי לשים לב. אם הירידה נתקעה, זה המקום הראשון לבדוק.','קפה בולטפרוף הוא ארוחה, לא תוספת לארוחת בוקר.','חמין לשבת: בשר שמן, ביצים חומות וקישואים במקום תפוחי אדמה ושעועית.','"ללא סוכר" לא תמיד אומר דל פחמימה. מלטיטול, למשל, מעלה סוכר בדם.','אכילה בחלון של 8 שעות קורית בקיטו מעצמה. לא צריך להכריח.','בתוויות בישראל הסיבים כבר מופיעים בנפרד, כך שהפחמימות בתווית הן בערך הפחמימה הנטו.','נתקעת שבועיים? בודקים שלושה דברים: גבינות, אגוזים ושמנת.','מלפפון חמוץ וזיתים נותנים גם מלח וגם נשנוש.','2 כפות טחינה גולמית הן כ־4 גר\' פחמימה נטו. מעולה על סלט.','בירה ויין מתוק הם הדרך המהירה ביותר לצאת מקטוזיס.','אחרי צום שוברים עם מרק וביצים, ולא עם ארוחה ענקית.','התכווצויות בלילה? קודם מלח, מים ועלים ירוקים.','שוקלים כל בוקר אחרי השירותים ולפני שאוכלים, ומסתכלים על המגמה.','לא צריך להוסיף שומן מעבר לשובע. השומן הוא דלק, לא מטרה.','לעבודה: קופסת טונה, 2 ביצים קשות ומלפפון.','במסעדה: שיפודים, סלט וטחינה, בלי פיתה וצ\'יפס.','שינוי קטן שמחזיק עדיף על יום מושלם אחד.','בדיקת שומנים בדם (LDL) עכשיו ושוב אחרי 3 חודשים.','חצי קילו בשבוע זו ירידה מצוינת. 10 ק"ג זה בערך 20 שבועות.','ניסוי DIRECT של פרופ\' איריס שי: בדלת פחמימות ירדו יותר במשקל מאשר בדלת שומן.','ביצים הן החלבון הכי זול והכי קל. 2 ביצים הן כ־13 גר\' חלבון.'];
 function renderTip(){const n=Math.floor(parse(cur).getTime()/864e5);$('tip').innerHTML='<b>ידעת?</b>'+esc(TIPS[((n%TIPS.length)+TIPS.length)%TIPS.length])}
 function weekData(){const end=parse(ds(new Date()));let sc=0,n=0,act=0,carbHi=0,proLo=0;for(let i=0;i<7;i++){const d=new Date(end);d.setDate(d.getDate()-i);const x=days[ds(d)];if(!x)continue;if(x.items.length){const t=tot(x.items),s=score(t);if(s){sc+=s.s;n++;if(t.c>tg().c)carbHi++;if(s.pp<20)proLo++}}act+=(x.act||[]).reduce((a,b)=>a+(+b.min||0),0)}
@@ -700,7 +790,7 @@ ready=true;
 $('bk').onclick=async()=>{const t=JSON.stringify({days,S,W,C});$('bkt').value=t;try{await navigator.clipboard.writeText(t);$('bkn').textContent='הגיבוי הועתק.'}catch(e){$('bkn').textContent='סמן את הטקסט והעתק ידנית.'}};
 $('rsbtn').onclick=()=>{try{const o=JSON.parse($('bkt').value);if(!o.days)throw 0;days=o.days;S={...DEF,...o.S};W=o.W||[];C=o.C||[];lsSave();fillSet();render();$('bkn').textContent='שוחזר.'}catch(e){$('bkn').textContent='הטקסט אינו גיבוי תקין.'}};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-const APP_VER='2.8';$('ver').textContent='גרסה '+APP_VER;
+const APP_VER='2.9';$('ver').textContent='גרסה '+APP_VER;
 $('upd').onclick=async()=>{const b=$('upd');b.disabled=true;b.textContent='בודק…';
  try{const v=(await (await fetch('version.json?'+Date.now(),{cache:'no-store'})).json()).v;
   if(v===APP_VER){b.textContent='זו הגרסה האחרונה';setTimeout(()=>{b.disabled=false;b.textContent='בדוק עדכון'},2500);return}
@@ -782,7 +872,7 @@ Return only JSON: {"items":[{"n":"…","k":"ח|ב|פ","g":number,"f":number,"p":
 
 $('adf').addEventListener('submit',e=>{e.preventDefault();S.adFrom=$('s_adFrom').value||S.adFrom;const n=parseInt($('s_adDays').value);if(n>=0)S.adDays=n;const c=parseFloat($('s_adC').value);if(c>0)S.adC=c;put('meta/settings',S);fillSet();render()});
 $('s_anim').addEventListener('change',e=>{S.anim=e.target.checked?1:0;put('meta/settings',S);document.body.classList.toggle('noanim',!S.anim)});
-$('jbtn').onclick=openJourney;$('meA').parentElement.addEventListener('click',openJourney);$('meA').parentElement.style.cursor='pointer';
+$('jbtn').onclick=openJourney;$('tro').addEventListener('click',e=>{const b=e.target.closest('[data-md]');if(!b)return;const m=MEDALS.find(x=>x.id===b.dataset.md),got=LS.g('keto-medals',{});$('trod').textContent=m.n+': '+m.d+(got[m.id]?' · הושגה '+got[m.id].split('-').reverse().join('.'):' · עוד לא')});$('meA').parentElement.addEventListener('click',openJourney);$('meA').parentElement.style.cursor='pointer';
 
 const pdb=new Promise((ok,no)=>{const r=indexedDB.open('keto-photos',1);r.onupgradeneeded=()=>r.result.createObjectStore('p',{keyPath:'d'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 const pst=async m=>(await pdb).transaction('p',m).objectStore('p');
