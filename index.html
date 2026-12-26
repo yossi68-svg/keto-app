@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>יומן קיטו כשר</title>
+<title>יומן דל פחמימות</title>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1f2a44"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
-<meta name="claude:search" content="יומן תזונה קטוגנית יומי בעברית: מזינים מה אכלתם לאורך היום ממאגר מזונות כשרים ישראליים, והאפליקציה מחשבת ציון קיטו לפי יחס שומן, חלבון ופחמימות. כוללת מעקב משקל, אלקטרוליטים, היסטוריית ציונים וחיפוש בארכיון מתכוני קיטו ישראליים. עיצוב כתום־קורל חי. דומה לאפליקציות ספירת מאקרו כמו מעקב קלוריות.">
+<meta name="claude:search" content="יומן תזונה דלת פחמימות בעברית: רישום ארוחות בטקסט חופשי, ציון יומי, משקל ומעקב התקדמות.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -210,13 +210,13 @@ function burst(){const av=e.querySelector('.sp-av').getBoundingClientRect(),cx=a
 <header>
  <div class="wrap">
   <div class="top">
-   <h1>יומן קיטו כשר</h1>
+   <h1>יומן דל פחמימות</h1>
    <div class="dnav"><button id="next" aria-label="יום הבא">›</button><b id="dlabel"></b><button id="prev" aria-label="יום קודם">‹</button><button id="today" class="ghost" style="color:inherit;border-color:rgba(255,255,255,.4)">היום</button></div>
   </div>
   <div class="hero">
    <div class="ring" aria-live="polite">
     <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke-width="12" style="stroke:var(--track,rgba(255,255,255,.45))"/><circle id="arc" cx="60" cy="60" r="52" fill="none" style="stroke:var(--arc,#1b1035)" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg>
-    <div class="v"><b id="score">–</b><span>ציון קיטו להיום</span></div>
+    <div class="v"><b id="score">–</b><span>הציון של היום</span></div>
    </div>
    <div class="bars" id="bars"></div>
   </div>
@@ -259,13 +259,7 @@ function burst(){const av=e.querySelector('.sp-av').getBoundingClientRect(),cx=a
   <div class="chips" id="chips"></div>
    <form class="set" id="qa"><label class="f" style="grid-column:1/-1">מה זה<input id="qa_n" placeholder="למשל: סלט במסעדה"></label><label class="f">שומן (גר')<input id="qa_f" type="number" inputmode="decimal" step="any"></label><label class="f">חלבון (גר')<input id="qa_p" type="number" inputmode="decimal" step="any"></label><label class="f">פחמימה נטו (גר')<input id="qa_c" type="number" inputmode="decimal" step="any"></label><button type="submit" style="align-self:end">הוסף</button></form></details>
  </section>
- <section id="recipes">
-  <h2>מתכונים וטיפים</h2>
-  <p class="note">חיפוש בארכיון של עודד טלמור (KETO CHEF), עדינה בכר וחנן אביסף. כל תוצאה נפתחת באתר המקורי. מתעדכן כל שבוע. <span id="rupd"></span></p>
-  <input id="rq" type="search" placeholder="חפש מתכון: קציצות, סלמון, לחם, מרק, עוגיות…" aria-label="חיפוש מתכונים">
-  <div class="af" id="af"></div>
-  <div class="rs" id="rs"></div>
- </section>
+ 
  <section>
   <h2>היומן של היום</h2>
   <div class="meals" id="meals"></div>
@@ -282,7 +276,7 @@ function burst(){const av=e.querySelector('.sp-av').getBoundingClientRect(),cx=a
   </section>
   <section class="grid2">
   <div class="el">
-   <h2>אלקטרוליטים: בלי שפעת קיטו</h2>
+   <h2>מלח ומים</h2>
    <p class="note">בשבועיים הראשונים הכליות מפרישות יותר נתרן ומים. זה הגורם העיקרי לכאב ראש, עייפות וחולשה, ואפשר למנוע אותו.</p>
    <div id="els"></div>
   </div>
@@ -319,18 +313,17 @@ function burst(){const av=e.querySelector('.sp-av').getBoundingClientRect(),cx=a
    ביקשת 75% שומן, 25% חלבון ועד 5% פחמימה. מכיוון שזה מסתכם ב־105%, הגדרתי שומן 70%, חלבון 25% ופחמימה נטו 5%. אפשר לשנות כאן.</p>
    <form class="set" id="sf">
     <label class="f">קלוריות ליום<input id="s_kcal" type="number" step="10"></label>
-    <label class="f">שומן (% קלוריות)<input id="s_fat" type="number" step="1"></label>
-    <label class="f">חלבון (% קלוריות)<input id="s_pro" type="number" step="1"></label>
-    <label class="f">פחמימה נטו (% קלוריות)<input id="s_carb" type="number" step="1"></label>
+        <label class="f">חלבון (% קלוריות)<input id="s_pro" type="number" step="1"></label>
+    <label class="f">פחמימה נטו (גרם ליום)<input id="s_carbG" type="number" step="5" min="20" max="200"></label>
     <label class="f">משקל התחלה<input id="s_start" type="number" step="any"></label>
     <label class="f">משקל יעד<input id="s_goal" type="number" step="any"></label>
     <label class="f">גובה (ס"מ)<input id="s_h" type="number"></label>
     <button type="submit" style="align-self:end">שמור יעדים</button>
    </form>
    <p class="note" id="tgt"></p>
-   <h3 style="margin-top:18px">שלב הסתגלות (דל"פ)</h3>
-   <p class="note">בימים הראשונים יורדים בהדרגה: עד 50 גר' פחמימה ביום, ואז עוברים ליעד הקיטו. כך הגוף מתרגל בלי "שפעת קיטו". בשלב הזה הציון מחושב לפי יעד הפחמימות המקל. אם כבר הרגשת שאתה בקטוזיס, אפשר לקצר.</p>
-   <form class="set" id="adf"><label class="f">התחלה<input id="s_adFrom" type="date"></label><label class="f">ימים<input id="s_adDays" type="number" min="0" max="21" step="1"></label><label class="f">פחמימה בשלב (גר')<input id="s_adC" type="number" min="20" max="100" step="5"></label><button type="submit" style="align-self:end">שמור</button></form>
+   <h3 style="margin-top:18px" hidden>שלב הסתגלות</h3>
+   <p class="note" hidden>בימים הראשונים יורדים בהדרגה: עד 50 גר' פחמימה ביום, ואז עוברים ליעד הקיטו. כך הגוף מתרגל בלי "שפעת קיטו". בשלב הזה הציון מחושב לפי יעד הפחמימות המקל. אם כבר הרגשת שאתה בקטוזיס, אפשר לקצר.</p>
+   <form class="set" id="adf" hidden><label class="f">התחלה<input id="s_adFrom" type="date"></label><label class="f">ימים<input id="s_adDays" type="number" min="0" max="21" step="1"></label><label class="f">פחמימה בשלב (גר')<input id="s_adC" type="number" min="20" max="100" step="5"></label><button type="submit" style="align-self:end">שמור</button></form>
    <p class="note" id="adn"></p>
    <label class="el" style="display:flex;gap:10px;align-items:center;margin-top:14px"><input type="checkbox" id="s_anim"> אנימציות (טבעת, להבה, כוכב)</label>
    <h3 style="margin-top:18px">איפוס</h3>
@@ -380,11 +373,11 @@ function burst(){const av=e.querySelector('.sp-av').getBoundingClientRect(),cx=a
   <details>
    <summary>על מה הציון מבוסס</summary>
    <div class="src">
-    <p><b>איך מחושב הציון (0–100):</b> פחמימה נטו עד היעד היומי = 45 נקודות, ויורד עד 0 בכפול מהיעד. שומן כאחוז מהקלוריות של מה שאכלת עד עכשיו = 30 נקודות (מלא מ־5% מתחת ליעד ומעלה). חלבון כאחוז מהקלוריות בטווח 18%–32% = 25 נקודות. כך הציון נכון גם באמצע היום. הקלוריות מוצגות בנפרד ולא נכנסות לציון.</p>
-    <p><b>פחמימה וחלבון.</b> ד"ר סטיבן פיני וד"ר ג'ף וולק, שהגדירו את ה"דיאטה הקטוגנית המנוסחת היטב", ממליצים להתחיל ב־20–30 גר' פחמימה נטו ולשמור על חלבון של 1.2–2.0 גר' לק"ג משקל יעד. אצלך זה 110–180 גר', כך ש־25% חלבון (כ־115 גר') נמצא בטווח. חלבון נמוך מדי מאבד שריר. <a href="https://www.virtahealth.com/blog/well-formulated-ketogenic-diet">Virta Health: Well-formulated ketogenic diet</a>, <a href="https://www.virtahealth.com/blog/how-much-protein-on-keto">How much protein on keto</a></p>
-    <p><b>אלקטרוליטים.</b> אותם חוקרים ממליצים על 4–5 גר' נתרן ביום (חצי כפית מלח בבוקר ועוד מרק או ציר מלוח מכסים את רובו), ואשלגן ומגנזיום מהאוכל. זה מה שמונע "שפעת קיטו". מי שנוטל תרופות ללחץ דם או לסוכר צריך ליווי רופא, כי התזונה מורידה את שניהם. <a href="https://virtahealth.com/faq/keto-flu-how-to-avoid-it">Virta: keto flu</a></p>
-    <p><b>המחקר הישראלי.</b> ניסוי DIRECT של פרופ' איריס שי מאוניברסיטת בן־גוריון (NEJM, 2008): 322 עובדים בדימונה במשך שנתיים. דיאטה דלת פחמימות הורידה יותר משקל מדיאטה דלת שומן (כ־4.7 מול 2.9 ק"ג) ושיפרה יותר את יחס הכולסטרול הטוב לטריגליצרידים. הקבוצה שלה הראתה גם שמקורות שומן מהצומח (שמן זית, אגוזים, אבוקדו) עדיפים לבריאות הלב. <a href="https://cris.bgu.ac.il/en/projects/a-dietary-intervention-randomized-controlled-trial-direct-study/">אוניברסיטת בן־גוריון: DIRECT</a></p>
-    <p><b>מה לבדוק.</b> מטא־אנליזות עדכניות מראות ירידה טובה במשקל ובטריגליצרידים בקיטו, אבל אצל חלק מהאנשים ה־LDL עולה. כדאי לבדוק פרופיל שומנים לפני ואחרי 3 חודשים, ולהעדיף שמן זית, טחינה, אגוזים, אבוקדו ודגים על פני הרבה חמאה ובשר מעובד. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10210275/">סקירה ב־PMC</a>, <a href="https://www.frontiersin.org/articles/10.3389/fnut.2024.1516086/pdf">Frontiers in Nutrition 2024</a></p>
+    <p><b>איך מחושב הציון (0–100):</b> פחמימה נטו עד היעד היומי (ברירת מחדל 75 גר') = 45 נקודות, ויורד עד 0 בכפול מהיעד. קלוריות עד היעד = 30 נקודות, ויורד עד 0 ב־50% מעל. חלבון בין 20% ל־40% מהקלוריות = 25 נקודות. את היעדים משנים בהגדרות.</p>
+    <p><b>למה דל פחמימות.</b> תזונה דלת פחמימות (בערך 50–100 גר' פחמימה נטו ביום) נותנת ירידה טובה במשקל בלי המעבר הקשה של קיטו. אין צורך להגיע לקטוזיס, ואפשר פרי, קטניות ומעט לחם מלא מדי פעם, כל עוד נשארים ביעד.</p>
+    <p><b>חלבון.</b> 1.2–1.6 גר' חלבון לק"ג משקל יעד שומרים על השרירים ועל השובע. אצלך זה 110–145 גר', ו־30% חלבון (כ־140 גר') נמצא בטווח.</p>
+    <p><b>המחקר הישראלי.</b> ניסוי DIRECT של פרופ' איריס שי מאוניברסיטת בן־גוריון (NEJM, 2008): 322 עובדים בדימונה במשך שנתיים. דיאטה דלת פחמימות הורידה יותר משקל מדיאטה דלת שומן (כ־4.7 מול 2.9 ק"ג) ושיפרה יותר את יחס הכולסטרול הטוב לטריגליצרידים.</p>
+    <p><b>מה לבדוק.</b> כדאי לבדוק פרופיל שומנים לפני ואחרי 3 חודשים, ולהעדיף שמן זית, טחינה, אגוזים, אבוקדו ודגים. מי שנוטל תרופות ללחץ דם או לסוכר צריך ליווי רופא, כי ירידה בפחמימות משנה את הצורך בהן.</p>
     <p class="note">ערכי המזונות במאגר הם ממוצעים ל־100 גרם לפי USDA ותוויות נפוצות בישראל. מוצר ספציפי יכול להיות שונה, אז לפריט שאתה אוכל הרבה כדאי להוסיף "מזון משלי" לפי התווית. זה כלי מעקב, לא ייעוץ רפואי.</p>
    </div>
   </details>
@@ -409,7 +402,7 @@ const skipDay=d=>(d.getDay()===6||FASTS[ds(d)])&&!(days[ds(d)]||{items:[]}).item
 const KN={'ח':'חלבי','ב':'בשרי','פ':'פרווה'};
 const MEALS=['בוקר','צהריים','ערב','נשנוש'];
 const ELS=[['salt','חצי כפית מלח בבוקר','כ־1.2 גר\' נתרן, במים או על האוכל'],['na','עוד מלח במהלך היום: מרק או ציר מלוח, זיתים, מלפפון חמוץ','סה"כ 4–5 גר\' נתרן ביום, לפי פיני ווולק'],['k','אשלגן ומגנזיום מהאוכל: אבוקדו, עלים ירוקים, פטריות, סלמון, מקדמיה',''],['w','מים 2.5–3 ליטר','צמא ושתן כהה הם סימן לחסר']];
-const DEF={kcal:1850,fat:70,pro:25,carb:5,start:100,goal:90,h:187,anim:1,adFrom:'',adDays:7,adC:50};
+const DEF={mode:'lc',carbG:75,kcal:1850,fat:54,pro:30,carb:16,start:100,goal:90,h:187,anim:1,adFrom:'',adDays:7,adC:50};
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const r1=x=>Math.round(x*10)/10;
@@ -505,7 +498,7 @@ function critter(c,i){
  if(c.say)setTimeout(()=>cb.classList.add('on'),c.ms*0.3),setTimeout(()=>cb.classList.remove('on'),c.ms*0.3+1300);
  setTimeout(()=>el.remove(),c.ms+100);
 }
-function critBanner(){const L=critLayer(),b=document.createElement('div');b.className='critban';b.textContent='מצעד חלבון! ארוחה קיטו אמיתית';L.appendChild(b);
+function critBanner(){const L=critLayer(),b=document.createElement('div');b.className='critban';b.textContent='מצעד חלבון! ארוחה מאוזנת ומשביעה';L.appendChild(b);
  b.animate([{opacity:0,transform:'translate(-50%,-20px) scale(.8)'},{opacity:1,transform:'translate(-50%,0) scale(1)',offset:.15},{opacity:1,offset:.85},{opacity:0,transform:'translate(-50%,-10px)'}],{duration:3200,fill:'forwards'});setTimeout(()=>b.remove(),3300)}
 
 // ===== הפתעות: מדליות, קילו חגיגי, סיכום שבועי, משוב קולי, שבת =====
@@ -520,7 +513,7 @@ const MEDALS=[
  {id:'first',ic:'📝',n:'צעד ראשון',d:'הארוחה הראשונה ביומן',t:()=>dayList().length>=1},
  {id:'s3',ic:'🔥',n:'שלושה ברצף',d:'3 ימים ברצף עם ציון 80 ומעלה',t:()=>streakN()>=3},
  {id:'s7',ic:'🏆',n:'שבוע מושלם',d:'7 ימים ברצף עם ציון 80 ומעלה',t:()=>streakN()>=7},
- {id:'sc90',ic:'⭐',n:'כוכב קיטו',d:'יום עם ציון 90 ומעלה',t:()=>bestScore()>=90},
+ {id:'sc90',ic:'⭐',n:'כוכב היום',d:'יום עם ציון 90 ומעלה',t:()=>bestScore()>=90},
  {id:'sc97',ic:'💎',n:'יהלום',d:'יום עם ציון 97 ומעלה',t:()=>bestScore()>=97},
  {id:'lc7',ic:'🥑',n:'שבוע בלי חריגה',d:'7 ימים רצופים בתוך יעד הפחמימות',t:()=>lowCarbRun()>=7},
  {id:'bp5',ic:'☕',n:'מלך הקפה',d:'5 ימים עם קפה בולטפרוף',t:()=>daysWith(/בולטפרוף/)>=5},
@@ -601,7 +594,7 @@ function drawMe(lost){$('jgoal').textContent=S.goal;const tot_=Math.max(1,S.star
 function party(kg,N){const o=document.createElement('div');o.className='party';const cs=['#f2a93b','#e76f51','#4a7bd0','#fff'];
  o.innerHTML=Array.from({length:40},(_,i)=>`<i style="left:${Math.random()*100}%;background:${cs[i%4]};animation-delay:${Math.random()*.8}s"></i>`).join('')+`<div><img src="${$('meA').src}" alt=""><h3>${kg>=N?'הגעת ליעד!':'ירדת עוד קילו!'}</h3><p>${kg} ק"ג מאז ההתחלה${kg<N?`. נשארו ${N-kg}.`:'.'}</p><p class="cmp">${kgCmp(kg)}</p></div>`;
  o.addEventListener('click',()=>o.remove());document.body.appendChild(o);setTimeout(()=>o.remove(),8000)}
-const TIPS=['2.5 עד 3 ליטר מים ביום, ויותר בקיץ. רוב העייפות בהתחלה היא מחוסר מים ומלח.','כאב ראש או חולשה בשבוע הראשון? קודם כוס ציר עוף מלוח. בדרך כלל זה עובר תוך חצי שעה.','חלבון בכל ארוחה שומר על השרירים בזמן הירידה במשקל (פיני ווולק).','עלים ירוקים, מלפפון וקישוא נותנים נפח ושובע כמעט בלי פחמימה.','כף שמן זית על הסלט מוסיפה שומן טוב ושובע.','קפיצה של קילו אחרי ארוחה מלוחה היא מים, לא שומן. מסתכלים על קו המגמה.','7 שעות שינה משפרות את הרעב והשובע למחרת.','הליכה של 15–20 דקות אחרי ארוחה מורידה את הסוכר בדם.','חופן מקדמיה זה כבר כ־200 קק"ל. טעים, אבל שוקלים.','גבינות צהובות קל לאכול בלי לשים לב. אם הירידה נתקעה, זה המקום הראשון לבדוק.','קפה בולטפרוף הוא ארוחה, לא תוספת לארוחת בוקר.','חמין לשבת: בשר שמן, ביצים חומות וקישואים במקום תפוחי אדמה ושעועית.','"ללא סוכר" לא תמיד אומר דל פחמימה. מלטיטול, למשל, מעלה סוכר בדם.','אכילה בחלון של 8 שעות קורית בקיטו מעצמה. לא צריך להכריח.','בתוויות בישראל הסיבים כבר מופיעים בנפרד, כך שהפחמימות בתווית הן בערך הפחמימה הנטו.','נתקעת שבועיים? בודקים שלושה דברים: גבינות, אגוזים ושמנת.','מלפפון חמוץ וזיתים נותנים גם מלח וגם נשנוש.','2 כפות טחינה גולמית הן כ־4 גר\' פחמימה נטו. מעולה על סלט.','בירה ויין מתוק הם הדרך המהירה ביותר לצאת מקטוזיס.','אחרי צום שוברים עם מרק וביצים, ולא עם ארוחה ענקית.','התכווצויות בלילה? קודם מלח, מים ועלים ירוקים.','שוקלים כל בוקר אחרי השירותים ולפני שאוכלים, ומסתכלים על המגמה.','לא צריך להוסיף שומן מעבר לשובע. השומן הוא דלק, לא מטרה.','לעבודה: קופסת טונה, 2 ביצים קשות ומלפפון.','במסעדה: שיפודים, סלט וטחינה, בלי פיתה וצ\'יפס.','שינוי קטן שמחזיק עדיף על יום מושלם אחד.','בדיקת שומנים בדם (LDL) עכשיו ושוב אחרי 3 חודשים.','חצי קילו בשבוע זו ירידה מצוינת. 10 ק"ג זה בערך 20 שבועות.','ניסוי DIRECT של פרופ\' איריס שי: בדלת פחמימות ירדו יותר במשקל מאשר בדלת שומן.','ביצים הן החלבון הכי זול והכי קל. 2 ביצים הן כ־13 גר\' חלבון.'];
+const TIPS=['2.5 עד 3 ליטר מים ביום, ויותר בקיץ. רוב העייפות בהתחלה היא מחוסר מים ומלח.','כאב ראש או חולשה בשבוע הראשון? קודם כוס ציר עוף מלוח. בדרך כלל זה עובר תוך חצי שעה.','חלבון בכל ארוחה שומר על השרירים בזמן הירידה במשקל (פיני ווולק).','עלים ירוקים, מלפפון וקישוא נותנים נפח ושובע כמעט בלי פחמימה.','כף שמן זית על הסלט מוסיפה שומן טוב ושובע.','קפיצה של קילו אחרי ארוחה מלוחה היא מים, לא שומן. מסתכלים על קו המגמה.','7 שעות שינה משפרות את הרעב והשובע למחרת.','הליכה של 15–20 דקות אחרי ארוחה מורידה את הסוכר בדם.','חופן מקדמיה זה כבר כ־200 קק"ל. טעים, אבל שוקלים.','גבינות צהובות קל לאכול בלי לשים לב. אם הירידה נתקעה, זה המקום הראשון לבדוק.','פרי שלם עדיף על מיץ: אותו טעם, פחות סוכר ויותר שובע.','חמין לשבת: בשר שמן, ביצים חומות וקישואים במקום תפוחי אדמה ושעועית.','"ללא סוכר" לא תמיד אומר דל פחמימה. מלטיטול, למשל, מעלה סוכר בדם.','כשהארוחות עשירות בחלבון וירקות, הרעב בין הארוחות יורד מעצמו.','בתוויות בישראל הסיבים כבר מופיעים בנפרד, כך שהפחמימות בתווית הן בערך הפחמימה הנטו.','נתקעת שבועיים? בודקים שלושה דברים: גבינות, אגוזים ושמנת.','מלפפון חמוץ וזיתים נותנים גם מלח וגם נשנוש.','2 כפות טחינה גולמית הן כ־4 גר\' פחמימה נטו. מעולה על סלט.','פרוסת לחם מלא במקום לבן נותנת יותר שובע ופחות קפיצת סוכר.','אחרי צום שוברים עם מרק וביצים, ולא עם ארוחה ענקית.','התכווצויות בלילה? קודם מלח, מים ועלים ירוקים.','שוקלים כל בוקר אחרי השירותים ולפני שאוכלים, ומסתכלים על המגמה.','קטניות במנה קטנה, כמו חצי כוס עדשים, מתאימות לדל פחמימות ונותנות סיבים.','לעבודה: קופסת טונה, 2 ביצים קשות ומלפפון.','במסעדה: שיפודים, סלט וטחינה, בלי פיתה וצ\'יפס.','שינוי קטן שמחזיק עדיף על יום מושלם אחד.','בדיקת שומנים בדם (LDL) עכשיו ושוב אחרי 3 חודשים.','חצי קילו בשבוע זו ירידה מצוינת. 10 ק"ג זה בערך 20 שבועות.','ניסוי DIRECT של פרופ\' איריס שי: בדלת פחמימות ירדו יותר במשקל מאשר בדלת שומן.','ביצים הן החלבון הכי זול והכי קל. 2 ביצים הן כ־13 גר\' חלבון.'];
 function renderTip(){const n=Math.floor(parse(cur).getTime()/864e5);$('tip').innerHTML='<b>ידעת?</b>'+esc(TIPS[((n%TIPS.length)+TIPS.length)%TIPS.length])}
 function weekData(){const end=parse(ds(new Date()));let sc=0,n=0,act=0,carbHi=0,proLo=0;for(let i=0;i<7;i++){const d=new Date(end);d.setDate(d.getDate()-i);const x=days[ds(d)];if(!x)continue;if(x.items.length){const t=tot(x.items),s=score(t);if(s){sc+=s.s;n++;if(t.c>tg().c)carbHi++;if(s.pp<20)proLo++}}act+=(x.act||[]).reduce((a,b)=>a+(+b.min||0),0)}
  const T=trend(),a=T.length?T[T.length-1].t:null,b=T.filter(x=>x.d<=ds(new Date(end.getTime()-7*864e5))).pop();
@@ -614,23 +607,23 @@ function renderWk(){const now=new Date(),d=now.getDay(),show=(d===6&&now.getHour
 
 const day=d=>{const x=days[d]||(days[d]={items:[],el:{}});if(!x.act)x.act=[];return x};
 // targets & score
-function adN(d=cur){if(!S.adFrom||!(S.adDays>0))return 0;const n=Math.round((parse(d)-parse(S.adFrom))/864e5)+1;return n>=1&&n<=S.adDays?n:0}
-function tg(d=cur){const k=S.kcal,a=adN(d);return{k,c:a?Math.round(S.adC||50):Math.round(k*S.carb/100/4),p:Math.round(k*S.pro/100/4),f:Math.round(k*S.fat/100/9)}}
+function adN(d=cur){if(S.mode==='lc'||!S.adFrom||!(S.adDays>0))return 0;const n=Math.round((parse(d)-parse(S.adFrom))/864e5)+1;return n>=1&&n<=S.adDays?n:0}
+function lcMig(){if(S.lcv===1)return;S.lcv=1;S.mode='lc';S.carbG=75;S.pro=30;S.adDays=0;try{put('meta/settings',S)}catch(e){}}
+function tg(d=cur){const k=S.kcal,c=Math.round(S.carbG||75),p=Math.round(k*S.pro/100/4);return{k,c,p,f:Math.max(0,Math.round((k-c*4-p*4)/9))}}
 function tot(items){const t={f:0,p:0,c:0};items.forEach(i=>{t.f+=i.f;t.p+=i.p;t.c+=i.c});t.k=t.f*9+t.p*4+t.c*4;return t}
 function score(t){if(!t.k)return null;const T=tg();
  const cs=t.c<=T.c?45:Math.max(0,45*(1-(t.c-T.c)/T.c));
- const fp=t.f*9/t.k*100,ft=S.fat-5,fs=fp>=ft?30:Math.max(0,30*(fp-45)/(ft-45));
- const pp=t.p*4/t.k*100,ps=pp>=18&&pp<=32?25:pp<18?Math.max(0,25*(pp-8)/10):Math.max(0,25*(1-(pp-32)/13));
+ const fp=t.f*9/t.k*100,fs=t.k<=T.k?30:Math.max(0,30*(1-(t.k-T.k)/(T.k*.5)));
+ const pp=t.p*4/t.k*100,ps=pp>=20&&pp<=40?25:pp<20?Math.max(0,25*(pp-10)/10):Math.max(0,25*(1-(pp-40)/15));
  return{s:Math.round(cs+fs+ps),fp,pp}}
 function verdict(t,sc){const T=tg(),fz=FASTS[cur];if(fz&&!sc)return'היום '+fz+'. צום קל! היום לא נספר בציון ולא שובר את הרצף. בשבירת הצום: כוס מים עם קורט מלח או מרק עוף מלוח, ואחר כך ארוחה רגילה של חלבון ושומן.';if(!sc)return'עוד לא הזנת כלום היום. התחל מארוחת הבוקר.';
- if(t.c>T.c)return'עברת את יעד הפחמימה ('+r1(t.c)+' מתוך '+T.c+' גר\'). המשך היום רק עם שומן, חלבון וירקות עליים.';
- if(sc.fp<S.fat-5)return'השומן נמוך יחסית ('+Math.round(sc.fp)+'%). הוסף שמן זית, טחינה, אבוקדו או זיתים.';
- if(sc.pp>32)return'החלבון גבוה יחסית ('+Math.round(sc.pp)+'%). העדף נתחים שמנים יותר או הוסף שומן לצד.';
- if(sc.pp<18)return'החלבון נמוך ('+Math.round(sc.pp)+'%). הוסף ביצים, דג או עוף.';
- return'יחס קטוגני מצוין. נשארו לך '+r1(Math.max(0,T.c-t.c))+' גר\' פחמימה ו־'+Math.max(0,Math.round(T.k-t.k))+' קק"ל.'}
+ if(t.c>T.c)return'עברת את יעד הפחמימה ('+r1(t.c)+' מתוך '+T.c+' גר\'). להמשך היום: חלבון, ירקות ושומן טוב.';
+ if(t.k>T.k)return'עברת את יעד הקלוריות ('+Math.round(t.k)+' מתוך '+T.k+'). לא נורא, מחר ממשיכים.';
+ if(sc.pp<20)return'החלבון נמוך ('+Math.round(sc.pp)+'%). הוסף ביצים, דג או עוף.';
+ return'יום דל פחמימות מצוין. נשארו לך '+r1(Math.max(0,T.c-t.c))+' גר\' פחמימה ו־'+Math.max(0,Math.round(T.k-t.k))+' קק"ל.'}
 // render
 function bar(lab,val,max,col,mark,txt,near){const w=Math.min(100,max?val/max*100:0);return`<div class="bar"><div class="lab"><span>${lab}</span><b>${txt}</b></div><div class="track"><i class="${near?'near':''}" style="width:${w}%;background:${col}"></i>${mark!=null?`<u style="inset-inline-start:${Math.min(100,mark)}%"></u>`:''}</div></div>`}
-function render(){
+function render(){lcMig();S.fat=Math.round(100-S.pro-(S.carbG||75)*400/S.kcal);
  if(!S.adFrom){S.adFrom=ds(new Date());if(ready)put('meta/settings',S)}
  const d=day(cur),t=tot(d.items),T=tg(),sc=score(t);
  const dt=parse(cur),td=ds(new Date());
@@ -679,7 +672,7 @@ function renderH(){const st=streakN();const hs=$('hstreak');hs.hidden=!st;hs.inn
  $('streak').textContent=st?`רצף: ${st} ימים ברציפות עם ציון 80 ומעלה (שבת או יום צום בלי הזנה לא שוברים את הרצף).`:'ימים עם ציון 80 ומעלה נספרים כאן ברצף.';
 const out=[],base=parse(cur);for(let i=13;i>=0;i--){const d=new Date(base);d.setDate(d.getDate()-i);const k=ds(d),sc=score(tot((days[k]||{items:[]}).items));out.push(`<div class="${k===cur?'today':''}" title="${k}"><span class="${sc&&sc.s>=90?'st9':''}">${sc?(sc.s>=90?'★'+sc.s:sc.s):FASTS[k]?'צום':''}</span><i style="height:${sc?sc.s:0}%"></i><span>${d.getDate()}/${d.getMonth()+1}</span></div>`)}
  $('hist').innerHTML=out.join('')}
-function fillSet(){if(!S.adFrom)S.adFrom=ds(new Date());$('s_anim').checked=!!S.anim;$('s_adFrom').value=S.adFrom||'';$('s_adDays').value=S.adDays;$('s_adC').value=S.adC;{const a=adN(ds(new Date()));let end='';if(S.adFrom){const e=parse(S.adFrom);e.setDate(e.getDate()+S.adDays);end=e.toLocaleDateString('he-IL',{day:'numeric',month:'numeric'})}$('adn').textContent=!(S.adDays>0)?'שלב ההסתגלות כבוי.':a?`היום יום ${a}. מ־${end} היעד הוא ${Math.round(S.kcal*S.carb/100/4)} גר' פחמימה נטו.`:S.adFrom&&parse(ds(new Date()))>=parse(S.adFrom)?'שלב ההסתגלות הסתיים. עכשיו קיטו מלא.':''}['kcal','fat','pro','carb','start','goal','h'].forEach(k=>$('s_'+k).value=S[k]);const T=tg();$('tgt').textContent=`היעדים בגרמים: ${T.f} גר' שומן, ${T.p} גר' חלבון, ${T.c} גר' פחמימה נטו, ${T.k} קק"ל.`;
+function fillSet(){lcMig();if(!S.adFrom)S.adFrom=ds(new Date());$('s_anim').checked=!!S.anim;$('s_adFrom').value=S.adFrom||'';$('s_adDays').value=S.adDays;$('s_adC').value=S.adC;{const a=adN(ds(new Date()));let end='';if(S.adFrom){const e=parse(S.adFrom);e.setDate(e.getDate()+S.adDays);end=e.toLocaleDateString('he-IL',{day:'numeric',month:'numeric'})}$('adn').textContent=!(S.adDays>0)?'שלב ההסתגלות כבוי.':a?`היום יום ${a}. מ־${end} היעד הוא ${Math.round(S.kcal*S.carb/100/4)} גר' פחמימה נטו.`:S.adFrom&&parse(ds(new Date()))>=parse(S.adFrom)?'':''}['kcal','pro','carbG','start','goal','h'].forEach(k=>$('s_'+k).value=S[k]);const T=tg();$('tgt').textContent=`היעדים בגרמים: ${T.f} גר' שומן, ${T.p} גר' חלבון, ${T.c} גר' פחמימה נטו, ${T.k} קק"ל.`;
  $('clist').innerHTML=C.length?'במאגר שלך: '+C.map((x,i)=>`${esc(x.n)} <button type="button" class="ghost" data-cdel="${i}" style="min-height:32px;padding:0 8px">הסר</button>`).join(' · '):''}
 // food search
 function units(f){const u=$('unit');u.innerHTML=(f&&f.u?`<option value="u">${esc(f.u)} (${f.ug} גר')</option>`:'')+'<option value="g">גרם</option>';u.value=f&&f.u?'u':'g';$('amt').value=f&&f.u?1:100;prev()}
@@ -770,29 +763,17 @@ $('els').addEventListener('change',e=>{const k=e.target.dataset.el;if(!k)return;
 const go=n=>{const d=parse(cur);d.setDate(d.getDate()+n);cur=ds(d);render()};
 $('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);$('today').onclick=()=>{cur=ds(new Date());render()};
 $('wf').addEventListener('submit',e=>{e.preventDefault();const kg=Math.round(parseFloat($('wkg').value.replace(',','.'))*100)/100;if(!(kg>=30&&kg<=300)){$('wkg').focus();return}W=W.filter(x=>x.d!==cur);W.push({d:cur,kg});W.sort((a,b)=>a.d<b.d?-1:1);put('meta/weights',{list:W});$('wkg').value='';renderW();const sv=$('wsv');sv.textContent='נשמר: '+kg+' ק"ג ✓';sv.hidden=false;sv.classList.remove('pop');void sv.offsetWidth;sv.classList.add('pop');clearTimeout(sv._t);sv._t=setTimeout(()=>sv.hidden=true,6000)});
-$('sf').addEventListener('submit',e=>{e.preventDefault();['kcal','fat','pro','carb','start','goal','h'].forEach(k=>{const v=parseFloat($('s_'+k).value);if(v>0)S[k]=v});put('meta/settings',S);fillSet();render()});
+$('sf').addEventListener('submit',e=>{e.preventDefault();['kcal','pro','carbG','start','goal','h'].forEach(k=>{const v=parseFloat($('s_'+k).value);if(v>0)S[k]=v});put('meta/settings',S);fillSet();render()});
 $('cf').addEventListener('submit',e=>{e.preventDefault();const v=i=>parseFloat($(i).value)||0;C.push({n:$('c_n').value.trim(),k:$('c_k').value,f:v('c_f'),p:v('c_p'),c:v('c_c'),u:$('c_un').value.trim(),ug:v('c_ug')});if(!C.at(-1).ug)C.at(-1).u='';put('meta/foods',{list:C});e.target.reset();fillSet()});
 $('clist').addEventListener('click',e=>{const b=e.target.closest('[data-cdel]');if(!b)return;C.splice(+b.dataset.cdel,1);put('meta/foods',{list:C});fillSet()});
 new ResizeObserver(drawW).observe($('wchart'));
-// recipe archive
-const AU={'עודד טלמור':'#f2a93b','עדינה בכר':'#e76f51','חנן אביסף':'#4a7bd0'};
-let AR=[],af='';
-const norm=x=>String(x).replace(/["'׳״־\-–,.]/g,' ').replace(/\s+/g,' ').trim();
-function rsearch(){const q=norm($('rq').value),ws=q?q.split(' '):[];
- let r=AR.filter(x=>(!af||x.a===af)&&ws.every(w=>norm(x.t+' '+x.c+' '+x.a+' '+x.k).includes(w)));
- const n=r.length;if(!q&&!af)r=r.filter(x=>x.k==='מתכון').sort(()=>Math.random()-.5);
- $('rs').innerHTML=(q||af?`<p class="note">${n} תוצאות</p>`:'<p class="note">כמה רעיונות להיום:</p>')+r.slice(0,q||af?40:6).map(x=>`<a class="rc" style="--c:${AU[x.a]||'#888'}" href="${/^https:\/\//.test(x.u)?esc(x.u):'#'}" target="_blank" rel="noopener"><b>${esc(x.t)}</b><span>${esc(x.k)}</span><small>${esc(x.a)} · ${esc(x.c)}</small><span>פתח ←</span></a>`).join('')}
-$('af').innerHTML=['',...Object.keys(AU)].map(a=>`<button type="button" data-a="${a}" style="--c:${AU[a]||'#1f2a44'}" aria-pressed="${a===af}">${a||'כולם'}</button>`).join('');
-$('af').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;af=b.dataset.a;$('af').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.a===af));rsearch()});
-$('rq').addEventListener('input',rsearch);
-fetch('archive.json').then(r=>r.json()).then(d=>{AR=d.items||[];$('rupd').textContent='עודכן: '+(d.updated||'').split('-').reverse().join('.');rsearch()}).catch(()=>{$('rs').innerHTML='<p class="note">הארכיון לא נטען.</p>'});
 // boot
 lsLoad();units(null);fillSet();render();
 ready=true;
 $('bk').onclick=async()=>{const t=JSON.stringify({days,S,W,C});$('bkt').value=t;try{await navigator.clipboard.writeText(t);$('bkn').textContent='הגיבוי הועתק.'}catch(e){$('bkn').textContent='סמן את הטקסט והעתק ידנית.'}};
 $('rsbtn').onclick=()=>{try{const o=JSON.parse($('bkt').value);if(!o.days)throw 0;days=o.days;S={...DEF,...o.S};W=o.W||[];C=o.C||[];lsSave();fillSet();render();$('bkn').textContent='שוחזר.'}catch(e){$('bkn').textContent='הטקסט אינו גיבוי תקין.'}};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-const APP_VER='2.14';$('ver').textContent='גרסה '+APP_VER;
+const APP_VER='3.0';$('ver').textContent='גרסה '+APP_VER;
 $('upd').onclick=async()=>{const b=$('upd');b.disabled=true;b.textContent='בודק…';
  try{const v=(await (await fetch('version.json?'+Date.now(),{cache:'no-store'})).json()).v;
   if(v===APP_VER){b.textContent='זו הגרסה האחרונה';setTimeout(()=>{b.disabled=false;b.textContent='בדוק עדכון'},2500);return}
@@ -847,7 +828,7 @@ aiOn();
 $('sumb').onclick=async()=>{const b=$('sumb'),o=$('sumt'),d=day(cur),t=tot(d.items),sc=score(t),T=tg();b.disabled=true;b.textContent='מסכם…';
  try{
   const facts={date:cur,fast:FASTS[cur]||null,score:sc?sc.s:null,kcal:Math.round(t.k),fat_g:Math.round(t.f),protein_g:Math.round(t.p),net_carbs_g:r1(t.c),fat_pct:sc?Math.round(sc.fp):null,protein_pct:sc?Math.round(sc.pp):null,targets:{kcal:T.k,fat_pct:S.fat,protein_g:T.p,net_carbs_g:T.c},electrolytes_ticked:Object.keys(d.el).filter(k=>d.el[k]),foods:d.items.map(x=>x.n+' ('+x.q+')')};
-  o.textContent=await llm('You are a sane Israeli kosher keto coach. Write in Hebrew, max 4 short lines, no markdown: the day in one line (score and key numbers), then 2-3 concrete tips for tomorrow that fit this routine: half tsp salt each morning, bulletproof coffee (MCT + cream 42%), 1.5 meals a day of meat/fish/chicken/eggs/avocado/tuna/green vegetables, little fatty cheese, macadamia; works 8:00-17/18 Sun-Thu; keeps Shabbat. Never mention dietary supplements. If it was a fast day, acknowledge it and suggest a gentle keto break-fast instead. Data: '+JSON.stringify(facts));o.hidden=false}
+  o.textContent=await llm('You are a sane Israeli kosher low-carb (not keto) nutrition coach. Daily target about 75 g net carbs, protein ~30% of calories, calorie target as given. Write in Hebrew, max 4 short lines, no markdown: the day in one line (score and key numbers), then 2-3 concrete tips for tomorrow that fit this routine: half tsp salt each morning, protein-based meals (meat, fish, chicken, eggs, tuna), lots of vegetables, avocado, moderate fruit and whole grains within the carb target; works 8:00-17/18 Sun-Thu; keeps Shabbat. Never mention dietary supplements. If it was a fast day, acknowledge it and suggest a gentle low-carb break-fast instead. Data: '+JSON.stringify(facts));o.hidden=false}
  catch(e){o.textContent=e&&e.status===401?'המפתח לא תקין.':'הסיכום לא זמין כרגע.';o.hidden=false}
  b.disabled=false;b.textContent='סיכום היום והמלצות'};
 {
@@ -856,11 +837,11 @@ $('sumb').onclick=async()=>{const b=$('sumb'),o=$('sumt'),d=day(cur),t=tot(d.ite
    const RULES=`Rules: list each distinct food actually eaten. A composite dish is ONE item that already includes its base ingredients (e.g. shakshuka = tomato sauce + the eggs cooked in it); things eaten alongside or added on top (cheese, bread, salad) are separate items. Never count the same ingredient twice. Use any amounts the user gives; otherwise assume a typical Israeli home portion, or judge size from the photo. Macros are FOR THAT PORTION: fat g, protein g, net carbs g (carbs minus fiber). n = short Hebrew name with the amount, e.g. "גרעיני רימון, 3 כפות". k = kashrut: "ח" dairy, "ב" meat, "פ" parve. g = grams.`;
    let prompt,opts={modelTier:'default'};
    if(fix){const L=d.items.map((x,i)=>({i,n:x.n,k:x.k,g:Math.round(x.g||0),f:r1(x.f),p:r1(x.p),c:r1(x.c)}));
-    prompt=`You maintain an Israeli kosher keto food log. Today's log as JSON (i = index): ${JSON.stringify(L)}
+    prompt=`You maintain an Israeli kosher low-carb food log. Today's log as JSON (i = index): ${JSON.stringify(L)}
 The user wrote a correction in Hebrew: """${qq}"""
 Apply it smartly: change amounts (recompute macros), remove, add, or split items as asked. Items the correction does not touch stay exactly as they are, with the same i. ${RULES}
 Return only JSON with the full updated list: {"items":[{"i":number,"n":"…","k":"ח|ב|פ","g":number,"f":number,"p":number,"c":number}]} where i is the original index, or -1 for a new item.`}
-   else{prompt=`You are a smart nutrition estimator for an Israeli kosher keto food log. The user described what they ate (Hebrew, free text): """${qq||'(no text)'}"""${img?' A photo of the food is attached: identify the foods and portion sizes from it, and use the text as an explanation and hints.':''}
+   else{prompt=`You are a smart nutrition estimator for an Israeli kosher low-carb food log. The user described what they ate (Hebrew, free text): """${qq||'(no text)'}"""${img?' A photo of the food is attached: identify the foods and portion sizes from it, and use the text as an explanation and hints.':''}
 ${RULES}
 Return only JSON: {"items":[{"n":"…","k":"ח|ב|פ","g":number,"f":number,"p":number,"c":number}]}`;if(img)opts.images=[img]}
    const r=await sm.json(prompt,opts);clearImg();
